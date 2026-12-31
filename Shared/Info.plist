@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+    <key>CFBundleIconFile</key><string>SevenZip.icns</string>
+    <key>NSServices</key>
+    <array>
+        <dict>
+            <key>NSMenuItem</key><dict><key>default</key><string>Open in 7-Zip</string></dict>
+            <key>NSMessage</key><string>finderAction</string>
+            <key>NSPortName</key><string>7-Zip</string>
+            <key>NSUserData</key><string>open</string>
+            <key>NSSendTypes</key><array><string>public.file-url</string><string>NSFilenamesPboardType</string></array>
+            <key>NSRequiredContext</key><dict><key>NSApplicationIdentifier</key><string>com.apple.finder</string></dict>
+        </dict>
+        <dict>
+            <key>NSMenuItem</key><dict><key>default</key><string>7-Zip — Add to Archive…</string></dict>
+            <key>NSMessage</key><string>finderAction</string>
+            <key>NSPortName</key><string>7-Zip</string>
+            <key>NSUserData</key><string>a</string>
+            <key>NSSendTypes</key><array><string>public.file-url</string><string>NSFilenamesPboardType</string></array>
+            <key>NSRequiredContext</key><dict><key>NSApplicationIdentifier</key><string>com.apple.finder</string></dict>
+        </dict>
+        <dict>
+            <key>NSMenuItem</key><dict><key>default</key><string>7-Zip — Extract…</string></dict>
+            <key>NSMessage</key><string>finderAction</string>
+            <key>NSPortName</key><string>7-Zip</string>
+            <key>NSUserData</key><string>x</string>
+            <key>NSSendTypes</key><array><string>public.file-url</string><string>NSFilenamesPboardType</string></array>
+            <key>NSRequiredContext</key><dict><key>NSApplicationIdentifier</key><string>com.apple.finder</string></dict>
+        </dict>
+        <dict>
+            <key>NSMenuItem</key><dict><key>default</key><string>7-Zip — Test Archive</string></dict>
+            <key>NSMessage</key><string>finderAction</string>
+            <key>NSPortName</key><string>7-Zip</string>
+            <key>NSUserData</key><string>t</string>
+            <key>NSSendTypes</key><array><string>public.file-url</string><string>NSFilenamesPboardType</string></array>
+            <key>NSRequiredContext</key><dict><key>NSApplicationIdentifier</key><string>com.apple.finder</string></dict>
+        </dict>
+    </array>
+    <key>CFBundleDocumentTypes</key>
+    <array>
+        <dict>
+            <key>CFBundleTypeName</key><string>Archive</string>
+            <key>CFBundleTypeRole</key><string>Viewer</string>
+            <key>LSHandlerRank</key><string>Alternate</string>
+            <key>CFBundleTypeExtensions</key>
+            <array>
+                <string>7z</string><string>zip</string><string>rar</string>
+                <string>tar</string><string>tgz</string><string>gz</string>
+                <string>bz2</string><string>xz</string><string>wim</string>
+                <string>cab</string><string>iso</string><string>001</string>
+                <string>lzma</string><string>zst</string><string>txz</string>
+                <string>tbz2</string><string>arj</string><string>xar</string>
+                <string>cpio</string><string>deb</string><string>rpm</string>
+                <string>lha</string><string>lzh</string><string>jar</string>
+            </array>
+        </dict>
+    </array>
+</dict>
+</plist>

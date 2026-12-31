@@ -1,0 +1,170 @@
+#import "SevenZip.h"
+#include <sys/stat.h>
+
+static NSString *tempRoot(void) {
+    return [NSTemporaryDirectory() stringByAppendingPathComponent:@"7-Zip"];
+}
+
+@interface PreferencesController : NSWindowController {
+    IBOutlet NSTextField *general, *tempHeading, *finderHeading, *hint, *tempPath, *servicesHint;
+    IBOutlet NSButton *realIcons, *grid, *singleClick, *showHidden, *direct, *newWindow, *language, *cancel, *save;
+}
+@end
+
+@implementation PreferencesController
+- (NSDictionary *)buttons {
+    return @{@"RealIcons":realIcons, @"ShowGrid":grid, @"SingleClick":singleClick,
+             @"ShowHidden":showHidden, @"DirectOpen":direct, @"IncomingWindow":newWindow};
+}
+- (void)showWindow:(id)sender {
+    [self window];
+    [realIcons setTitle:L7(2502)];
+    [grid setTitle:L7(2505)];
+    [singleClick setTitle:L7(2506)];
+    [showHidden setTitle:T7(@"Show Hidden Files")];
+    [language setTitle:T7(@"Language")];
+    [cancel setTitle:L7(402)];
+    [save setTitle:L7(401)];
+    [save setKeyEquivalent:@"\r"];
+    [cancel setKeyEquivalent:@"\033"];
+    for (NSTextField *label in @[general,tempHeading,finderHeading]) [label setFont:[NSFont boldSystemFontOfSize:13]];
+    [tempPath setStringValue:tempRoot()];
+    [tempPath setToolTip:tempRoot()];
+    NSDictionary *buttons = [self buttons];
+    for (NSString *key in buttons) [buttons[key] setState:[[NSUserDefaults standardUserDefaults] boolForKey:key]];
+    [super showWindow:sender];
+}
+- (IBAction)language:(id)sender { [(FileController *)[NSApp delegate] chooseLanguage:sender]; }
+- (IBAction)revealTemp:(id)sender {
+    NSError *error = nil;
+    if ([[NSFileManager defaultManager] createDirectoryAtPath:tempRoot() withIntermediateDirectories:YES
+        attributes:@{NSFilePosixPermissions:@0700} error:&error])
+        [[NSWorkspace sharedWorkspace] openURL:[NSURL fileURLWithPath:tempRoot()]];
+    else [self presentError:error];
+}
+- (IBAction)cancel:(id)sender { [self close]; }
+- (IBAction)save:(id)sender {
+    NSDictionary *buttons = [self buttons];
+    for (NSString *key in buttons) [[NSUserDefaults standardUserDefaults] setBool:[buttons[key] state] forKey:key];
+    [self close];
+    for (NSWindow *w in [NSApp windows]) {
+        FileController *manager = [w windowController];
+        if ([manager isKindOfClass:[FileController class]]) [manager applyPreferences];
+    }
+}
+@end
+
+void ShowPreferences(void) {
+    static PreferencesController *preferences;
+    if (!preferences) preferences = [[PreferencesController alloc] initWithWindowNibName:@"Preferences"];
+    [preferences showWindow:nil];
+}
+
+static NSArray *filePaths(NSPasteboard *board) {
+    NSArray *urls = [board readObjectsForClasses:@[[NSURL class]] options:@{NSPasteboardURLReadingFileURLsOnlyKey:@YES}];
+    if ([urls count]) return [urls valueForKey:@"path"];
+    id paths = [board propertyListForType:@"NSFilenamesPboardType"];
+    if (![paths isKindOfClass:[NSArray class]]) return nil;
+    for (id path in paths) if (![path isKindOfClass:[NSString class]] || ![path isAbsolutePath]) return nil;
+    return paths;
+}
+
+@implementation FileController (Integration)
+- (void)secondaryClosed:(NSNotification *)note {
+    [[NSNotificationCenter defaultCenter] removeObserver:self name:NSWindowWillCloseNotification object:note.object];
+    [refreshTimer invalidate];
+    refreshTimer = nil;
+    [self autorelease];
+}
+- (FileController *)secondary {
+    FileController *manager = [[FileController alloc] initWithWindowNibName:@"7zFM"];
+    [[NSNotificationCenter defaultCenter] addObserver:manager selector:@selector(secondaryClosed:)
+        name:NSWindowWillCloseNotification object:manager.window];
+    [manager.window cascadeTopLeftFromPoint:NSMakePoint(NSMinX(self.window.frame)+24,NSMaxY(self.window.frame)-24)];
+    return manager;
+}
+- (void)receivePaths:(NSArray *)paths action:(NSString *)action {
+    BOOL add = [action isEqual:@"a"];
+    BOOL separate = listing || self.window.attachedSheet ||
+        (self.window.visible && [[NSUserDefaults standardUserDefaults] boolForKey:@"IncomingWindow"]);
+    for (NSString *path in paths) {
+        FileController *target = separate ? [self secondary] : self;
+        separate = YES;
+        [target showWindow:nil];
+        if ([action isEqual:@"open"]) [target openPath:path];
+        else {
+            [target->dialog release];
+            target->dialog = [[ArchiveController alloc] initWithWindowNibName:@"7zG"];
+            [target->dialog present:action paths:add ? paths : @[path] members:@[] parent:target.window];
+            if (add) break;
+        }
+    }
+}
+- (void)finderAction:(NSPasteboard *)board userData:(NSString *)action error:(NSString **)error {
+    NSArray *paths = filePaths(board);
+    if (![paths count] || ![@[@"open",@"a",@"x",@"t"] containsObject:action]) {
+        if (error) *error = @"Select files in Finder.";
+        return;
+    }
+    [self receivePaths:paths action:action];
+    [NSApp activateIgnoringOtherApps:YES];
+}
+- (NSDragOperation)tableView:(NSTableView *)view validateDrop:(id<NSDraggingInfo>)info
+                 proposedRow:(NSInteger)row proposedDropOperation:(NSTableViewDropOperation)operation {
+    [view setDropRow:-1 dropOperation:NSTableViewDropOn];
+    return [filePaths(info.draggingPasteboard) count] ? NSDragOperationCopy : NSDragOperationNone;
+}
+- (BOOL)tableView:(NSTableView *)view acceptDrop:(id<NSDraggingInfo>)info row:(NSInteger)row
+    dropOperation:(NSTableViewDropOperation)operation {
+    NSArray *paths = filePaths(info.draggingPasteboard);
+    [self receivePaths:paths action:@"open"];
+    return [paths count] != 0;
+}
+- (void)openMember:(NSString *)member {
+    if (!member || listing || self.window.attachedSheet) return;
+    if ([member isAbsolutePath] || [[member pathComponents] containsObject:@".."] ||
+        [[member lastPathComponent] isEqual:@"."] || [member containsString:@"\\"]) {
+        [status setStringValue:@"Unsafe archive path."];
+        return;
+    }
+    NSString *key = archivePassword;
+    NSUInteger matches = 0;
+    for (NSDictionary *entry in entries) if ([entry[@"Path"] isEqual:member]) {
+        if ([entry[@"Folder"] isEqual:@"+"]) return;
+        matches++;
+        if ([entry[@"Encrypted"] boolValue] && !key.length) {
+            key = [self prompt:@"Archive password" value:@"" secret:YES];
+            if (!key.length) return;
+        }
+    }
+    if (matches != 1) { [status setStringValue:@"Select a single, unique file."]; return; }
+    NSString *dir = [tempRoot() stringByAppendingPathComponent:[[NSUUID UUID] UUIDString]];
+    NSError *error = nil;
+    if (![[NSFileManager defaultManager] createDirectoryAtPath:dir withIntermediateDirectories:YES
+        attributes:@{NSFilePosixPermissions:@0700} error:&error]) { [self presentError:error]; return; }
+    [dialog release];
+    dialog = [[ArchiveController alloc] initWithWindowNibName:@"7zG"];
+    if (key.length) [dialog setArchivePassword:key];
+    [dialog openMember:member archive:archive directory:dir parent:self.window];
+}
+- (void)openTemporaryURL:(NSURL *)url {
+    struct stat st;
+    if (lstat(url.fileSystemRepresentation,&st) || !S_ISREG(st.st_mode) || st.st_nlink != 1) {
+        [status setStringValue:@"Cannot open a link or special file."];
+        return;
+    }
+    NSString *ext = url.pathExtension.lowercaseString;
+    NSArray *types = [[NSBundle mainBundle] objectForInfoDictionaryKey:@"CFBundleDocumentTypes"];
+    if ([[types firstObject][@"CFBundleTypeExtensions"] containsObject:ext]) {
+        FileController *target = [self secondary];
+        [target showWindow:nil];
+        [target openPath:url.path];
+        return;
+    }
+    // Reveal unknown file types instead of handing scripts or apps to Launch Services.
+    NSArray *documents = [@"txt md csv log rtf pdf png jpg jpeg gif webp heic tiff bmp mp3 wav mp4 mov m4a doc docx xls xlsx ppt pptx odt ods odp json xml" componentsSeparatedByString:@" "];
+    NSWorkspace *workspace = [NSWorkspace sharedWorkspace];
+    if ((st.st_mode & 0111) || ![documents containsObject:ext] || ![workspace openURL:url])
+        [workspace activateFileViewerSelectingURLs:@[url]];
+}
+@end
