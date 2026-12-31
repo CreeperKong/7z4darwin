@@ -14,6 +14,7 @@ void waitFor(id owner, NSString *key) {
 static void render(NSWindowController *controller, NSString *name) {
     [[NSRunLoop currentRunLoop] runUntilDate:[NSDate dateWithTimeIntervalSinceNow:0.4]];
     NSView *view = [[controller window] contentView];
+    if ([name hasPrefix:@"preferences-"] || [name hasPrefix:@"manager"]) view = view.superview;
     [view layoutSubtreeIfNeeded];
     NSBitmapImageRep *rep = [view bitmapImageRepForCachingDisplayInRect:[view bounds]];
     [view cacheDisplayInRect:[view bounds] toBitmapImageRep:rep];
@@ -56,8 +57,13 @@ int main() {
     [NSApp setDelegate:f];
     [[NSUserDefaults standardUserDefaults] registerDefaults:@{@"RealIcons":@YES}];
     [f showWindow:nil];
-    for (NSString *key in @[@"addButton",@"extractButton",@"testButton",@"copyButton",@"moveButton",@"deleteButton",@"infoButton"]) {
-        NSButton *button = [f valueForKey:key];
+    NSToolbar *toolbar = f.window.toolbar;
+    CHECK(f.window.toolbarStyle == NSWindowToolbarStyleUnified);
+    CHECK([toolbar.items.firstObject.itemIdentifier isEqual:NSToolbarFlexibleSpaceItemIdentifier]);
+    CHECK(toolbar.items.count == 9);
+    for (NSToolbarItem *button in toolbar.items) {
+        if (!button.image) continue;
+        CHECK(button.target == f && button.action);
         NSBitmapImageRep *bitmap = (NSBitmapImageRep *)[[[button image] representations] firstObject];
         CHECK(bitmap && [bitmap pixelsWide]==48);
         NSUInteger opaque = 0;
@@ -68,7 +74,7 @@ int main() {
     [prefs setObject:@"zh-cn.txt" forKey:@"SevenLanguage"];
     LoadLanguage();
     [f localize];
-    CHECK([[[f valueForKey:@"addButton"] title] isEqual:L7(7200)] && ![L7(7200) isEqual:@"Add"]);
+    CHECK([f.window.toolbar.items[1].label isEqual:L7(7200)] && ![L7(7200) isEqual:@"Add"]);
     CHECK([L7(401) isEqual:@"确定"]);
     render(f,@"manager-zh.png");
     [prefs setObject:@"en.ttt" forKey:@"SevenLanguage"];
@@ -113,6 +119,8 @@ int main() {
     [[d valueForKey:@"password"] setStringValue:@""];
     [d start:nil];
     waitFor(d,@"job");
+    NSProgressIndicator *bar = [d valueForKey:@"meter"];
+    CHECK(!bar.indeterminate && bar.doubleValue == 100 && bar.maxValue == 100);
     render(d,@"progress.png");
     [d cancel:nil];
     [[NSRunLoop currentRunLoop] runUntilDate:[NSDate dateWithTimeIntervalSinceNow:0.5]];
@@ -170,10 +178,33 @@ int main() {
     [board releaseGlobally];
     [f up:nil];
     [f options:nil];
-    for (NSWindow *w in NSApp.windows) if ([w.title isEqual:@"Preferences"]) {
-        render(w.windowController,@"preferences.png");
+    BOOL checkedPreferences = NO;
+    for (NSWindow *w in NSApp.windows) if ([w.toolbar.identifier isEqual:@"SevenZipPreferences"]) {
+        CHECK(w.toolbar.items.count == 4);
+        NSButton *grid = [w.windowController valueForKey:@"grid"];
+        BOOL originalGrid = grid.state;
+        [grid performClick:nil];
+        CHECK([prefs boolForKey:@"ShowGrid"] != originalGrid);
+        CHECK((table.gridStyleMask != NSTableViewGridNone) != originalGrid);
+        for (NSToolbarItem *item in w.toolbar.items) {
+            CHECK(item.image && [NSApp sendAction:item.action to:item.target from:item]);
+            CHECK([w.title isEqual:item.label] && [w.toolbar.selectedItemIdentifier isEqual:item.itemIdentifier]);
+            NSUInteger visible = 0;
+            for (NSString *key in @[@"generalPane",@"appearancePane",@"tempPane",@"finderPane"])
+                if (![[w.windowController valueForKey:key] isHidden]) visible++;
+            CHECK(visible == 1);
+            render(w.windowController,[NSString stringWithFormat:@"preferences-%@.png",item.itemIdentifier]);
+        }
+        CHECK(grid.state != originalGrid);
         [w close];
+        [f options:nil];
+        CHECK(grid.state != originalGrid);
+        [grid performClick:nil];
+        [w close];
+        CHECK([prefs boolForKey:@"ShowGrid"] == originalGrid);
+        checkedPreferences = YES;
     }
+    CHECK(checkedPreferences);
     NSLog(@"File list, address bar and Finder archive opening passed");
     NSString *part = [base stringByAppendingPathComponent:@"parts"];
     [@"abcdefg" writeToFile:part atomically:YES encoding:4 error:NULL];

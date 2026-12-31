@@ -5,6 +5,8 @@
 NSString *L7(unsigned key);
 NSString *T7(NSString *name);
 NSDictionary *SevenCatalog(NSString *file);
+void PopulateLanguages(NSPopUpButton *languages);
+void ApplyLanguage(NSPopUpButton *languages);
 void ShowPreferences(void);
 void LoadLanguage(void);
 void TranslateMenu(NSMenu *menu);
@@ -39,6 +41,7 @@ void TranslateMenu(NSMenu *menu);
 @interface FileList : NSScrollView
 @end
 
+@class MeasuredProgress;
 @interface ArchiveController : NSWindowController <JobDelegate, NSWindowDelegate> {
     IBOutlet NSTextField *source, *sourceLabel, *destination, *destinationLabel;
     IBOutlet NSButton *sourcePick, *destinationPick, *start, *cancel;
@@ -50,6 +53,7 @@ void TranslateMenu(NSMenu *menu);
     IBOutlet NSTextField *wordLabel, *pathModeLabel, *parameters, *parametersLabel, *optionsTitle, *encryptionTitle;
     NSTimer *timer;
     IBOutlet NSProgressIndicator *meter;
+    MeasuredProgress *measured;
     NSView *configuration;
     IBOutlet NSView *progressView;
     IBOutlet NSTextField *jobPath, *label0, *label1, *label2, *label3, *label4, *label5;
@@ -82,10 +86,9 @@ void TranslateMenu(NSMenu *menu);
 - (IBAction)destinationPick:(id)sender;
 @end
 
-@interface FileController : NSWindowController <NSApplicationDelegate, NSTableViewDataSource, NSTableViewDelegate, JobDelegate> {
+@interface FileController : NSWindowController <NSApplicationDelegate, NSToolbarDelegate, NSTableViewDataSource, NSTableViewDelegate, JobDelegate> {
     IBOutlet NSTextField *address, *status;
     IBOutlet FileList *files;
-    IBOutlet NSButton *addButton, *extractButton, *testButton, *copyButton, *moveButton, *deleteButton, *infoButton;
     NSTableView *table;
     NSString *folder, *archive, *prefix;
     NSMutableArray *rows, *entries;

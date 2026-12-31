@@ -64,28 +64,54 @@ static NSImage *toolbarImage(NSString *name, BOOL small) {
     return image;
 }
 
-- (void)layoutToolbar {
-    NSUserDefaults *prefs = [NSUserDefaults standardUserDefaults];
-    BOOL small = [prefs boolForKey:@"SmallButtons"], icons = [prefs boolForKey:@"IconsOnly"];
-    CGFloat x = 6;
-    NSArray *names = @[@"Add", @"Extract", @"Test", @"Copy", @"Move", @"Delete", @"Info"];
-    NSInteger i = 0;
-    for (NSButton *button in @[addButton, extractButton, testButton, copyButton, moveButton, deleteButton, infoButton]) {
-        BOOL hidden = [prefs boolForKey:i<3 ? @"HideArchive" : @"HideStandard"];
-        if (i++ == 3 && x>6) x += 12;
-        [button setHidden:hidden];
-        if (hidden) continue;
-        [button setBordered:NO];
-        [button setTitle:L7(7200+(unsigned)i-1)];
-        [button setToolTip:[button title]];
-        [button setImage:toolbarImage([names objectAtIndex:i-1],small)];
-        [button setImagePosition:icons ? NSImageOnly : NSImageAbove];
-        [button setImageScaling:NSImageScaleNone];
-        [button setFont:[NSFont systemFontOfSize:12]];
-        CGFloat width = icons ? (small ? 34 : 64) : MAX(64,MIN(86,[[button title] sizeWithAttributes:@{NSFontAttributeName:[button font]}].width+8));
-        [button setFrame:NSMakeRect(x, NSHeight([[[self window] contentView] bounds])-60, width, 58)];
-        x += width;
+- (NSArray *)toolbarDefaultItemIdentifiers:(NSToolbar *)toolbar {
+    NSUserDefaults *prefs = NSUserDefaults.standardUserDefaults;
+    NSMutableArray *items = [NSMutableArray arrayWithObject:NSToolbarFlexibleSpaceItemIdentifier];
+    if (![prefs boolForKey:@"HideArchive"]) [items addObjectsFromArray:@[@"Add",@"Extract",@"Test"]];
+    if (![prefs boolForKey:@"HideStandard"]) {
+        if (items.count > 1) [items addObject:NSToolbarSpaceItemIdentifier];
+        [items addObjectsFromArray:@[@"Copy",@"Move",@"Delete",@"Info"]];
     }
+    return items;
+}
+
+- (NSArray *)toolbarAllowedItemIdentifiers:(NSToolbar *)toolbar {
+    return [self toolbarDefaultItemIdentifiers:toolbar];
+}
+
+- (NSToolbarItem *)toolbar:(NSToolbar *)toolbar itemForItemIdentifier:(NSString *)name
+    willBeInsertedIntoToolbar:(BOOL)insert {
+    NSArray *names = @[@"Add",@"Extract",@"Test",@"Copy",@"Move",@"Delete",@"Info"];
+    NSUInteger index = [names indexOfObject:name];
+    if (index == NSNotFound) return nil;
+    SEL actions[] = {@selector(addItem:), @selector(extractItem:), @selector(testItem:),
+        @selector(copyItem:), @selector(moveItem:), @selector(deleteItem:), @selector(infoItem:)};
+    NSToolbarItem *item = [[[NSToolbarItem alloc] initWithItemIdentifier:name] autorelease];
+    item.label = L7(7200+(unsigned)index);
+    item.toolTip = item.label;
+    item.target = self;
+    item.action = actions[index];
+    item.autovalidates = NO;
+    item.bordered = YES;
+    BOOL small = [NSUserDefaults.standardUserDefaults boolForKey:@"SmallButtons"];
+    NSImage *icon = toolbarImage(name,small);
+    icon.size = small ? NSMakeSize(16,16) : NSMakeSize(28,21);
+    item.image = icon;
+    return item;
+}
+
+- (void)layoutToolbar {
+    NSUserDefaults *prefs = NSUserDefaults.standardUserDefaults;
+    self.window.toolbarStyle = NSWindowToolbarStyleUnified;
+    if ([prefs boolForKey:@"HideArchive"] && [prefs boolForKey:@"HideStandard"]) {
+        self.window.toolbar = nil;
+        return;
+    }
+    NSToolbar *toolbar = [[[NSToolbar alloc] initWithIdentifier:@"SevenZipManager"] autorelease];
+    toolbar.delegate = self;
+    toolbar.displayMode = [prefs boolForKey:@"IconsOnly"] ? NSToolbarDisplayModeIconOnly : NSToolbarDisplayModeIconAndLabel;
+    self.window.toolbar = toolbar;
+    [self updateSelection];
 }
 
 - (void)toolbarOption:(NSMenuItem *)sender {
@@ -238,11 +264,15 @@ static NSImage *toolbarImage(NSString *name, BOOL small) {
         bytes += [[[rows objectAtIndex:i] objectForKey:@"Size"] longLongValue];
     [status setStringValue:[NSString stringWithFormat:@"%@       |       %@       |       %@",
         [L7(3002) stringByReplacingOccurrencesOfString:@"{0}" withString:[NSString stringWithFormat:@"%ld / %lu",(long)count,(unsigned long)[rows count]]], [NSByteCountFormatter stringFromByteCount:bytes countStyle:NSByteCountFormatterCountStyleFile], archive ?: folder ?: @""]];
-    [addButton setEnabled:!listing];
-    for (NSButton *button in @[moveButton]) [button setEnabled:!archive && count > 0];
-    [deleteButton setEnabled:count>0];
-    [copyButton setEnabled:count>0];
-    [infoButton setEnabled:count == 1];
+    for (NSToolbarItem *item in self.window.toolbar.items) {
+        SEL action = item.action;
+        if (!action) continue;
+        BOOL enabled = YES;
+        if (action == @selector(moveItem:)) enabled = !archive && count > 0;
+        if (action == @selector(deleteItem:) || action == @selector(copyItem:)) enabled = count > 0;
+        if (action == @selector(infoItem:)) enabled = count == 1;
+        item.enabled = !listing && enabled;
+    }
 }
 
 - (void)displayRows {
@@ -733,9 +763,10 @@ static NSImage *toolbarImage(NSString *name, BOOL small) {
 
 - (void)applyPreferences {
     NSUserDefaults *prefs = [NSUserDefaults standardUserDefaults];
+    BOOL hiddenChanged = showHidden != [prefs boolForKey:@"ShowHidden"];
     showHidden = [prefs boolForKey:@"ShowHidden"];
     [self applyViewOptions];
-    [self refresh:self];
+    if (hiddenChanged && !archive) [self refresh:self];
 }
 
 - (void)autoRefresh:(id)sender {

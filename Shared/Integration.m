@@ -5,36 +5,88 @@ static NSString *tempRoot(void) {
     return [NSTemporaryDirectory() stringByAppendingPathComponent:@"7-Zip"];
 }
 
-@interface PreferencesController : NSWindowController {
-    IBOutlet NSTextField *general, *tempHeading, *finderHeading, *hint, *tempPath, *servicesHint;
-    IBOutlet NSButton *realIcons, *grid, *singleClick, *showHidden, *direct, *newWindow, *language, *cancel, *save;
+@interface PreferencesController : NSWindowController <NSToolbarDelegate> {
+    IBOutlet NSView *generalPane, *appearancePane, *tempPane, *finderPane;
+    IBOutlet NSPopUpButton *language;
+    IBOutlet NSTextField *general, *hint, *tempPath, *servicesHint;
+    IBOutlet NSButton *realIcons, *grid, *singleClick, *showHidden, *direct, *newWindow;
 }
 @end
 
 @implementation PreferencesController
+- (NSArray *)toolbarDefaultItemIdentifiers:(NSToolbar *)toolbar {
+    return @[@"General", @"Appearance", @"Temporary Files", @"Finder"];
+}
+- (NSArray *)toolbarAllowedItemIdentifiers:(NSToolbar *)toolbar {
+    return [self toolbarDefaultItemIdentifiers:toolbar];
+}
+- (NSArray *)toolbarSelectableItemIdentifiers:(NSToolbar *)toolbar {
+    return [self toolbarDefaultItemIdentifiers:toolbar];
+}
+- (NSToolbarItem *)toolbar:(NSToolbar *)toolbar itemForItemIdentifier:(NSString *)identifier
+    willBeInsertedIntoToolbar:(BOOL)insert {
+    NSToolbarItem *item = [[[NSToolbarItem alloc] initWithItemIdentifier:identifier] autorelease];
+    NSDictionary *symbols = @{@"General":@"gearshape", @"Appearance":@"list.bullet.rectangle",
+        @"Temporary Files":@"clock.arrow.circlepath", @"Finder":@"macwindow"};
+    item.label = T7(identifier);
+    item.image = [NSImage imageWithSystemSymbolName:symbols[identifier] accessibilityDescription:item.label];
+    if (!item.image) item.image = [NSImage imageNamed:NSImageNameFolder];
+    item.target = self;
+    item.action = @selector(selectPane:);
+    return item;
+}
+- (void)selectPane:(NSToolbarItem *)item {
+    NSDictionary *panes = @{@"General":generalPane, @"Appearance":appearancePane,
+        @"Temporary Files":tempPane, @"Finder":finderPane};
+    for (NSString *name in panes) [panes[name] setHidden:![name isEqual:item.itemIdentifier]];
+    self.window.toolbar.selectedItemIdentifier = item.itemIdentifier;
+    self.window.title = item.label;
+    [self.window recalculateKeyViewLoop];
+}
+- (void)windowDidLoad {
+    [super windowDidLoad];
+    NSToolbar *toolbar = [[[NSToolbar alloc] initWithIdentifier:@"SevenZipPreferences"] autorelease];
+    toolbar.delegate = self;
+    toolbar.displayMode = NSToolbarDisplayModeIconAndLabel;
+    toolbar.allowsUserCustomization = NO;
+    self.window.toolbarStyle = NSWindowToolbarStylePreference;
+    self.window.toolbar = toolbar;
+    [self selectPane:toolbar.items.firstObject];
+    for (NSControl *control in [[[self buttons] allValues] arrayByAddingObject:language]) {
+        control.target = self;
+        control.action = @selector(preferenceChanged:);
+    }
+}
 - (NSDictionary *)buttons {
     return @{@"RealIcons":realIcons, @"ShowGrid":grid, @"SingleClick":singleClick,
              @"ShowHidden":showHidden, @"DirectOpen":direct, @"IncomingWindow":newWindow};
 }
-- (void)showWindow:(id)sender {
-    [self window];
+- (void)localizePreferences {
     [realIcons setTitle:L7(2502)];
     [grid setTitle:L7(2505)];
     [singleClick setTitle:L7(2506)];
     [showHidden setTitle:T7(@"Show Hidden Files")];
-    [language setTitle:T7(@"Language")];
-    [cancel setTitle:L7(402)];
-    [save setTitle:L7(401)];
-    [save setKeyEquivalent:@"\r"];
-    [cancel setKeyEquivalent:@"\033"];
-    for (NSTextField *label in @[general,tempHeading,finderHeading]) [label setFont:[NSFont boldSystemFontOfSize:13]];
+    [general setStringValue:L7(2101)];
+    for (NSToolbarItem *item in self.window.toolbar.items) {
+        item.label = T7(item.itemIdentifier);
+        if ([item.itemIdentifier isEqual:self.window.toolbar.selectedItemIdentifier]) self.window.title = item.label;
+    }
+}
+
+- (void)showWindow:(id)sender {
+    [self window];
+    [self localizePreferences];
+    PopulateLanguages(language);
+    for (NSTextField *label in @[hint,servicesHint,tempPath]) {
+        label.textColor = [NSColor secondaryLabelColor];
+        label.font = [NSFont systemFontOfSize:12];
+    }
     [tempPath setStringValue:tempRoot()];
     [tempPath setToolTip:tempRoot()];
     NSDictionary *buttons = [self buttons];
     for (NSString *key in buttons) [buttons[key] setState:[[NSUserDefaults standardUserDefaults] boolForKey:key]];
     [super showWindow:sender];
 }
-- (IBAction)language:(id)sender { [(FileController *)[NSApp delegate] chooseLanguage:sender]; }
 - (IBAction)revealTemp:(id)sender {
     NSError *error = nil;
     if ([[NSFileManager defaultManager] createDirectoryAtPath:tempRoot() withIntermediateDirectories:YES
@@ -42,11 +94,17 @@ static NSString *tempRoot(void) {
         [[NSWorkspace sharedWorkspace] openURL:[NSURL fileURLWithPath:tempRoot()]];
     else [self presentError:error];
 }
-- (IBAction)cancel:(id)sender { [self close]; }
-- (IBAction)save:(id)sender {
+- (IBAction)preferenceChanged:(NSControl *)sender {
+    if (sender == language) {
+        ApplyLanguage(language);
+        [self localizePreferences];
+        return;
+    }
     NSDictionary *buttons = [self buttons];
-    for (NSString *key in buttons) [[NSUserDefaults standardUserDefaults] setBool:[buttons[key] state] forKey:key];
-    [self close];
+    NSString *key = [[buttons allKeysForObject:sender] firstObject];
+    if (!key) return;
+    [[NSUserDefaults standardUserDefaults] setBool:[(NSButton *)sender state] forKey:key];
+    if (sender == direct || sender == newWindow) return;
     for (NSWindow *w in [NSApp windows]) {
         FileController *manager = [w windowController];
         if ([manager isKindOfClass:[FileController class]]) [manager applyPreferences];

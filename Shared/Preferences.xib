@@ -1,128 +1,161 @@
-<?xml version="1.0" encoding="UTF-8"?>
+<?xml version='1.0' encoding='UTF-8'?>
 <document type="com.apple.InterfaceBuilder3.Cocoa.XIB" version="3.0" toolsVersion="23000" targetRuntime="MacOSX.Cocoa" propertyAccessControl="none" customObjectInstantitationMethod="direct">
-    <dependencies><plugIn identifier="com.apple.InterfaceBuilder.CocoaPlugin" version="23000"/></dependencies>
+    <dependencies>
+        <plugIn identifier="com.apple.InterfaceBuilder.CocoaPlugin" version="23000" />
+    </dependencies>
     <objects>
         <customObject id="-2" userLabel="File's Owner" customClass="PreferencesController">
             <connections>
-                <outlet property="window" destination="win" id="out-window"/>
-                <outlet property="general" destination="general" id="out-general"/>
-                <outlet property="language" destination="language" id="out-language"/>
-                <outlet property="realIcons" destination="realIcons" id="out-realIcons"/>
-                <outlet property="showHidden" destination="showHidden" id="out-showHidden"/>
-                <outlet property="grid" destination="grid" id="out-grid"/>
-                <outlet property="singleClick" destination="singleClick" id="out-singleClick"/>
-                <outlet property="tempHeading" destination="tempHeading" id="out-tempHeading"/>
-                <outlet property="direct" destination="direct" id="out-direct"/>
-                <outlet property="hint" destination="hint" id="out-hint"/>
-                <outlet property="tempPath" destination="tempPath" id="out-tempPath"/>
-                <outlet property="finderHeading" destination="finderHeading" id="out-finderHeading"/>
-                <outlet property="newWindow" destination="newWindow" id="out-newWindow"/>
-                <outlet property="servicesHint" destination="servicesHint" id="out-servicesHint"/>
-                <outlet property="cancel" destination="cancel" id="out-cancel"/>
-                <outlet property="save" destination="save" id="out-save"/>
+                <outlet property="window" destination="win" id="out-window" />
+                <outlet property="general" destination="general" id="out-general" />
+                <outlet property="language" destination="language" id="out-language" />
+                <outlet property="realIcons" destination="realIcons" id="out-realIcons" />
+                <outlet property="showHidden" destination="showHidden" id="out-showHidden" />
+                <outlet property="grid" destination="grid" id="out-grid" />
+                <outlet property="singleClick" destination="singleClick" id="out-singleClick" />
+                <outlet property="direct" destination="direct" id="out-direct" />
+                <outlet property="hint" destination="hint" id="out-hint" />
+                <outlet property="tempPath" destination="tempPath" id="out-tempPath" />
+                <outlet property="newWindow" destination="newWindow" id="out-newWindow" />
+                <outlet property="servicesHint" destination="servicesHint" id="out-servicesHint" />
+                <outlet property="generalPane" destination="generalPane" id="out-generalPane" />
+                <outlet property="appearancePane" destination="appearancePane" id="out-appearancePane" />
+                <outlet property="tempPane" destination="tempPane" id="out-tempPane" />
+                <outlet property="finderPane" destination="finderPane" id="out-finderPane" />
             </connections>
         </customObject>
-        <customObject id="-1" userLabel="First Responder" customClass="FirstResponder"/>
-        <customObject id="-3" userLabel="Application" customClass="NSObject"/>
+        <customObject id="-1" userLabel="First Responder" customClass="FirstResponder" />
+        <customObject id="-3" userLabel="Application" customClass="NSObject" />
         <window title="Preferences" visibleAtLaunch="NO" releasedWhenClosed="NO" id="win">
-            <windowStyleMask key="styleMask" titled="YES" closable="YES" miniaturizable="YES" resizable="NO"/>
-            <rect key="contentRect" x="160" y="180" width="544" height="414"/>
+            <windowStyleMask key="styleMask" titled="YES" closable="YES" miniaturizable="YES" resizable="NO" />
+            <rect key="contentRect" x="160" y="180" width="544" height="135" />
             <view key="contentView" id="content">
-                <rect key="frame" x="0" y="0" width="544" height="414"/>
-                <autoresizingMask key="autoresizingMask"/>
+                <rect key="frame" x="0" y="0" width="544" height="135" />
+                <autoresizingMask key="autoresizingMask" />
                 <subviews>
-                <textField id="general" >
-                    <rect key="frame" x="22" y="372" width="350" height="24"/>
-                    <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES"/>
-                    <textFieldCell key="cell" title="File manager" lineBreakMode="truncatingMiddle" id="cell-general"><font key="font" metaFont="system"/><color key="textColor" name="labelColor" catalog="System" colorSpace="catalog"/></textFieldCell>
-                </textField>
-                <button id="language" verticalHuggingPriority="750">
-                    <rect key="frame" x="374" y="373" width="148" height="30"/>
-                    <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES"/>
-                    <buttonCell key="cell" type="push" title="Language…" bezelStyle="rounded" alignment="center" borderStyle="border" inset="2" id="cell-language">
-                        <behavior key="behavior" pushIn="YES" lightByBackground="YES" lightByGray="YES"/>
-                        <font key="font" metaFont="system"/>
-                    </buttonCell><connections><action selector="language:" target="-2" id="act-language"/></connections>
-                </button>
-                <button id="realIcons" >
-                    <rect key="frame" x="24" y="342" width="248" height="24"/>
-                    <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES"/>
-                    <buttonCell key="cell" type="check" title="Show file icons" bezelStyle="regularSquare" imagePosition="left" inset="2" id="cell-realIcons"><behavior key="behavior" changeContents="YES" doesNotDimImage="YES" lightByContents="YES"/><font key="font" metaFont="system"/></buttonCell>
-                </button>
-                <button id="showHidden" >
-                    <rect key="frame" x="270" y="342" width="248" height="24"/>
-                    <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES"/>
-                    <buttonCell key="cell" type="check" title="Show hidden files" bezelStyle="regularSquare" imagePosition="left" inset="2" id="cell-showHidden"><behavior key="behavior" changeContents="YES" doesNotDimImage="YES" lightByContents="YES"/><font key="font" metaFont="system"/></buttonCell>
-                </button>
-                <button id="grid" >
-                    <rect key="frame" x="24" y="313" width="248" height="24"/>
-                    <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES"/>
-                    <buttonCell key="cell" type="check" title="Show grid lines" bezelStyle="regularSquare" imagePosition="left" inset="2" id="cell-grid"><behavior key="behavior" changeContents="YES" doesNotDimImage="YES" lightByContents="YES"/><font key="font" metaFont="system"/></buttonCell>
-                </button>
-                <button id="singleClick" >
-                    <rect key="frame" x="270" y="313" width="248" height="24"/>
-                    <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES"/>
-                    <buttonCell key="cell" type="check" title="Single-click to open" bezelStyle="regularSquare" imagePosition="left" inset="2" id="cell-singleClick"><behavior key="behavior" changeContents="YES" doesNotDimImage="YES" lightByContents="YES"/><font key="font" metaFont="system"/></buttonCell>
-                </button>
-                <textField id="tempHeading" >
-                    <rect key="frame" x="22" y="264" width="430" height="24"/>
-                    <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES"/>
-                    <textFieldCell key="cell" title="Temporary files" lineBreakMode="truncatingMiddle" id="cell-tempHeading"><font key="font" metaFont="system"/><color key="textColor" name="labelColor" catalog="System" colorSpace="catalog"/></textFieldCell>
-                </textField>
-                <button id="direct" >
-                    <rect key="frame" x="24" y="238" width="500" height="24"/>
-                    <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES"/>
-                    <buttonCell key="cell" type="check" title="Open archived documents directly in their default app" bezelStyle="regularSquare" imagePosition="left" inset="2" id="cell-direct"><behavior key="behavior" changeContents="YES" doesNotDimImage="YES" lightByContents="YES"/><font key="font" metaFont="system"/></buttonCell>
-                </button>
-                <textField id="hint" >
-                    <rect key="frame" x="25" y="209" width="498" height="24"/>
-                    <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES"/>
-                    <textFieldCell key="cell" title="Edits to temporary copies are not written back to the archive." lineBreakMode="truncatingMiddle" id="cell-hint"><font key="font" metaFont="system"/><color key="textColor" name="labelColor" catalog="System" colorSpace="catalog"/></textFieldCell>
-                </textField>
-                <textField id="tempPath" >
-                    <rect key="frame" x="25" y="178" width="342" height="24"/>
-                    <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES"/>
-                    <textFieldCell key="cell" title="" lineBreakMode="truncatingMiddle" id="cell-tempPath"><font key="font" metaFont="system"/><color key="textColor" name="labelColor" catalog="System" colorSpace="catalog"/></textFieldCell>
-                </textField>
-                <button id="revealTemp" verticalHuggingPriority="750">
-                    <rect key="frame" x="372" y="180" width="150" height="30"/>
-                    <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES"/>
-                    <buttonCell key="cell" type="push" title="Show in Finder" bezelStyle="rounded" alignment="center" borderStyle="border" inset="2" id="cell-revealTemp">
-                        <behavior key="behavior" pushIn="YES" lightByBackground="YES" lightByGray="YES"/>
-                        <font key="font" metaFont="system"/>
-                    </buttonCell><connections><action selector="revealTemp:" target="-2" id="act-revealTemp"/></connections>
-                </button>
-                <textField id="finderHeading" >
-                    <rect key="frame" x="22" y="128" width="420" height="24"/>
-                    <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES"/>
-                    <textFieldCell key="cell" title="Finder" lineBreakMode="truncatingMiddle" id="cell-finderHeading"><font key="font" metaFont="system"/><color key="textColor" name="labelColor" catalog="System" colorSpace="catalog"/></textFieldCell>
-                </textField>
-                <button id="newWindow" >
-                    <rect key="frame" x="24" y="101" width="495" height="24"/>
-                    <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES"/>
-                    <buttonCell key="cell" type="check" title="Open incoming archives in a new window" bezelStyle="regularSquare" imagePosition="left" inset="2" id="cell-newWindow"><behavior key="behavior" changeContents="YES" doesNotDimImage="YES" lightByContents="YES"/><font key="font" metaFont="system"/></buttonCell>
-                </button>
-                <textField id="servicesHint" >
-                    <rect key="frame" x="25" y="70" width="502" height="24"/>
-                    <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES"/>
-                    <textFieldCell key="cell" title="In Finder, use Open With or Services to access 7-Zip." lineBreakMode="truncatingMiddle" id="cell-servicesHint"><font key="font" metaFont="system"/><color key="textColor" name="labelColor" catalog="System" colorSpace="catalog"/></textFieldCell>
-                </textField>
-                <button id="cancel" verticalHuggingPriority="750">
-                    <rect key="frame" x="310" y="16" width="100" height="30"/>
-                    <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES"/>
-                    <buttonCell key="cell" type="push" title="Cancel" bezelStyle="rounded" alignment="center" borderStyle="border" inset="2" id="cell-cancel">
-                        <behavior key="behavior" pushIn="YES" lightByBackground="YES" lightByGray="YES"/>
-                        <font key="font" metaFont="system"/>
-                    </buttonCell><connections><action selector="cancel:" target="-2" id="act-cancel"/></connections>
-                </button>
-                <button id="save" verticalHuggingPriority="750">
-                    <rect key="frame" x="413" y="16" width="110" height="30"/>
-                    <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES"/>
-                    <buttonCell key="cell" type="push" title="OK" bezelStyle="rounded" alignment="center" borderStyle="border" inset="2" id="cell-save">
-                        <behavior key="behavior" pushIn="YES" lightByBackground="YES" lightByGray="YES"/>
-                        <font key="font" metaFont="system"/>
-                    </buttonCell><connections><action selector="save:" target="-2" id="act-save"/></connections>
-                </button>
+                    <customView id="generalPane" hidden="NO">
+                        <rect key="frame" x="0" y="0" width="544" height="135" />
+                        <autoresizingMask key="autoresizingMask" />
+                        <subviews>
+                            <textField id="general">
+                                <rect key="frame" x="22" y="85" width="122" height="24" />
+                                <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES" />
+                                <textFieldCell key="cell" title="Language" lineBreakMode="truncatingMiddle" id="cell-general">
+                                    <font key="font" metaFont="system" />
+                                    <color key="textColor" name="labelColor" catalog="System" colorSpace="catalog" />
+                                </textFieldCell>
+                            </textField>
+                            <popUpButton id="language" verticalHuggingPriority="750">
+                                <rect key="frame" x="146" y="85" width="376" height="30" />
+                                <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES" />
+                                <popUpButtonCell key="cell" type="push" bezelStyle="rounded" id="pop-language">
+                                    <font key="font" metaFont="menu" />
+                                    <menu key="menu" id="menu-language" />
+                                </popUpButtonCell>
+                            </popUpButton>
+                            <button id="singleClick">
+                                <rect key="frame" x="146" y="44" width="378" height="24" />
+                                <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES" />
+                                <buttonCell key="cell" type="check" title="Single-click to open" bezelStyle="regularSquare" imagePosition="left" inset="2" id="cell-singleClick">
+                                    <behavior key="behavior" changeContents="YES" doesNotDimImage="YES" lightByContents="YES" />
+                                    <font key="font" metaFont="system" />
+                                </buttonCell>
+                            </button>
+                        </subviews>
+                    </customView>
+                    <customView id="appearancePane" hidden="YES">
+                        <rect key="frame" x="0" y="0" width="544" height="135" />
+                        <autoresizingMask key="autoresizingMask" />
+                        <subviews>
+                            <button id="realIcons">
+                                <rect key="frame" x="30" y="87" width="485" height="24" />
+                                <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES" />
+                                <buttonCell key="cell" type="check" title="Show file icons" bezelStyle="regularSquare" imagePosition="left" inset="2" id="cell-realIcons">
+                                    <behavior key="behavior" changeContents="YES" doesNotDimImage="YES" lightByContents="YES" />
+                                    <font key="font" metaFont="system" />
+                                </buttonCell>
+                            </button>
+                            <button id="showHidden">
+                                <rect key="frame" x="30" y="55" width="485" height="24" />
+                                <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES" />
+                                <buttonCell key="cell" type="check" title="Show hidden files" bezelStyle="regularSquare" imagePosition="left" inset="2" id="cell-showHidden">
+                                    <behavior key="behavior" changeContents="YES" doesNotDimImage="YES" lightByContents="YES" />
+                                    <font key="font" metaFont="system" />
+                                </buttonCell>
+                            </button>
+                            <button id="grid">
+                                <rect key="frame" x="30" y="23" width="485" height="24" />
+                                <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES" />
+                                <buttonCell key="cell" type="check" title="Show grid lines" bezelStyle="regularSquare" imagePosition="left" inset="2" id="cell-grid">
+                                    <behavior key="behavior" changeContents="YES" doesNotDimImage="YES" lightByContents="YES" />
+                                    <font key="font" metaFont="system" />
+                                </buttonCell>
+                            </button>
+                        </subviews>
+                    </customView>
+                    <customView id="tempPane" hidden="YES">
+                        <rect key="frame" x="0" y="0" width="544" height="135" />
+                        <autoresizingMask key="autoresizingMask" />
+                        <subviews>
+                            <button id="direct">
+                                <rect key="frame" x="24" y="88" width="500" height="24" />
+                                <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES" />
+                                <buttonCell key="cell" type="check" title="Open archived documents directly in their default app" bezelStyle="regularSquare" imagePosition="left" inset="2" id="cell-direct">
+                                    <behavior key="behavior" changeContents="YES" doesNotDimImage="YES" lightByContents="YES" />
+                                    <font key="font" metaFont="system" />
+                                </buttonCell>
+                            </button>
+                            <textField id="hint">
+                                <rect key="frame" x="43" y="60" width="485" height="24" />
+                                <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES" />
+                                <textFieldCell key="cell" title="Edits to temporary copies are not written back to the archive." lineBreakMode="truncatingMiddle" id="cell-hint">
+                                    <font key="font" metaFont="system" />
+                                    <color key="textColor" name="labelColor" catalog="System" colorSpace="catalog" />
+                                </textFieldCell>
+                            </textField>
+                            <textField id="tempPath">
+                                <rect key="frame" x="25" y="19" width="342" height="24" />
+                                <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES" />
+                                <textFieldCell key="cell" title="" lineBreakMode="truncatingMiddle" id="cell-tempPath">
+                                    <font key="font" metaFont="system" />
+                                    <color key="textColor" name="labelColor" catalog="System" colorSpace="catalog" />
+                                </textFieldCell>
+                            </textField>
+                            <button id="revealTemp" verticalHuggingPriority="750">
+                                <rect key="frame" x="372" y="21" width="150" height="30" />
+                                <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES" />
+                                <buttonCell key="cell" type="push" title="Show in Finder" bezelStyle="rounded" alignment="center" borderStyle="border" inset="2" id="cell-revealTemp">
+                                    <behavior key="behavior" pushIn="YES" lightByBackground="YES" lightByGray="YES" />
+                                    <font key="font" metaFont="system" />
+                                </buttonCell>
+                                <connections>
+                                    <action selector="revealTemp:" target="-2" id="act-revealTemp" />
+                                </connections>
+                            </button>
+                        </subviews>
+                    </customView>
+                    <customView id="finderPane" hidden="YES">
+                        <rect key="frame" x="0" y="0" width="544" height="135" />
+                        <autoresizingMask key="autoresizingMask" />
+                        <subviews>
+                            <button id="newWindow">
+                                <rect key="frame" x="24" y="87" width="500" height="24" />
+                                <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES" />
+                                <buttonCell key="cell" type="check" title="Open incoming archives in a new window" bezelStyle="regularSquare" imagePosition="left" inset="2" id="cell-newWindow">
+                                    <behavior key="behavior" changeContents="YES" doesNotDimImage="YES" lightByContents="YES" />
+                                    <font key="font" metaFont="system" />
+                                </buttonCell>
+                            </button>
+                            <textField id="servicesHint">
+                                <rect key="frame" x="43" y="51" width="477" height="24" />
+                                <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES" />
+                                <textFieldCell key="cell" title="In Finder, use Open With or Services to access 7-Zip." lineBreakMode="truncatingMiddle" id="cell-servicesHint">
+                                    <font key="font" metaFont="system" />
+                                    <color key="textColor" name="labelColor" catalog="System" colorSpace="catalog" />
+                                </textFieldCell>
+                            </textField>
+                        </subviews>
+                    </customView>
                 </subviews>
             </view>
         </window>

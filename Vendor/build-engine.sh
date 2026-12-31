@@ -19,7 +19,10 @@ if [ ! -e "$build/ready" ]; then
     # Keep upstream pristine. Adapt only the private build copy for library use.
     ui="$build/Vendor/7zip/CPP/7zip/UI/Console"
     # Password requests return to AppKit. Never read stdin.
-    sed -i '' 's/RINOK(GetPassword_HRESULT(_so, Password))/return E_ABORT;/' "$ui/OpenCallbackConsole.cpp" "$ui/UpdateCallbackConsole.cpp"
+    sed -i '' '/RINOK(GetPassword_HRESULT(_so, Password))/{
+        N
+        s/.*PasswordIsDefined = true;/    return E_ABORT;/
+    }' "$ui/OpenCallbackConsole.cpp" "$ui/UpdateCallbackConsole.cpp"
     sed -i '' 's/return (g_BreakCounter != 0);/return __atomic_load_n(\&g_BreakCounter, __ATOMIC_RELAXED) != 0;/' "$ui/ConsoleClose.h"
     sed -i '' 's/NConsoleClose::g_BreakCounter == 1/__atomic_load_n(\&NConsoleClose::g_BreakCounter, __ATOMIC_RELAXED) == 1/' "$ui/UpdateCallbackConsole.cpp"
     sed -i '' '/return __atomic_load_n/i\
@@ -32,15 +35,6 @@ if [ ! -e "$build/ready" ]; then
 void WaitIfPaused();\
 #endif
 ' "$ui/ConsoleClose.h"
-    sed -i '' '/^  if (DisablePrint)/i\
-#ifdef Z7_APPKIT\
-  ReportProgress(Completed, Total, Files);\
-  return;\
-#endif
-' "$ui/PercentPrinter.cpp"
-    sed -i '' '1i\
-#include "../../Bundles/Alone2/Progress.h"
-' "$ui/PercentPrinter.cpp"
     cp Engine/Progress.h Engine/Bridge.cpp Engine/Native.cpp "$build/Vendor/7zip/CPP/7zip/Bundles/Alone2/"
     touch "$build/ready"
 else

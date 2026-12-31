@@ -23,7 +23,7 @@ static UString unicode(const char *s) {
 }
 static HRESULT check() { return NConsoleClose::TestBreakSignal() ? E_ABORT : S_OK; }
 
-struct Results: IHashCallbackUI, IBenchCallback {
+struct Results final: IHashCallbackUI, IBenchCallback {
     void *context;
     SZResult emit;
     UString file;
@@ -36,7 +36,7 @@ struct Results: IHashCallbackUI, IBenchCallback {
     HRESULT SetNumFiles(UInt64) override { return check(); }
     HRESULT SetTotal(UInt64 size) override { total = size; return check(); }
     HRESULT SetCompleted(const UInt64 *n) override {
-        if (n) ReportProgress(*n,total,files);
+        if (n) ReportProgress(*n,total,files,file);
         return check();
     }
     HRESULT CheckBreak() override { return check(); }

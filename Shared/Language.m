@@ -73,15 +73,15 @@ NSString *T7(NSString *name) {
     // Local additions without matching upstream resource IDs.
     static NSDictionary *extra;
     if (!extra) extra = [@{
-        @"zh-cn.txt":@[@"自动",@"无",@"新建压缩包",@"显示隐藏文件",@"命令"],
-        @"zh-tw.txt":@[@"自動",@"無",@"新增壓縮檔",@"顯示隱藏檔案",@"命令"],
-        @"ja.txt":@[@"自動",@"なし",@"新規作成",@"隠しファイルを表示",@"コマンド"],
-        @"de.txt":@[@"Automatisch",@"Keine",@"Neues Archiv",@"Versteckte Dateien anzeigen",@"Befehle"],
-        @"es.txt":@[@"Automático",@"Ninguno",@"Nuevo archivo",@"Mostrar archivos ocultos",@"Comandos"],
-        @"fr.txt":@[@"Automatique",@"Aucun",@"Nouvelle archive",@"Afficher les fichiers cachés",@"Commandes"]
+        @"zh-cn.txt":@[@"自动",@"无",@"新建压缩包",@"显示隐藏文件",@"命令",@"一般",@"外观",@"临时文件"],
+        @"zh-tw.txt":@[@"自動",@"無",@"新增壓縮檔",@"顯示隱藏檔案",@"命令",@"一般",@"外觀",@"暫存檔"],
+        @"ja.txt":@[@"自動",@"なし",@"新規作成",@"隠しファイルを表示",@"コマンド",@"一般",@"外観",@"一時ファイル"],
+        @"de.txt":@[@"Automatisch",@"Keine",@"Neues Archiv",@"Versteckte Dateien anzeigen",@"Befehle",@"Allgemein",@"Darstellung",@"Temporäre Dateien"],
+        @"es.txt":@[@"Automático",@"Ninguno",@"Nuevo archivo",@"Mostrar archivos ocultos",@"Comandos",@"General",@"Aspecto",@"Temporales"],
+        @"fr.txt":@[@"Automatique",@"Aucun",@"Nouvelle archive",@"Afficher les fichiers cachés",@"Commandes",@"Général",@"Apparence",@"Fichiers temporaires"]
     } retain];
     NSArray *values = [extra objectForKey:activeFile ?: @""];
-    NSUInteger index = [@[@"Auto",@"None",@"New archive",@"Show Hidden Files",@"Commands"] indexOfObject:name];
+    NSUInteger index = [@[@"Auto",@"None",@"New archive",@"Show Hidden Files",@"Commands",@"General",@"Appearance",@"Temporary Files"] indexOfObject:name];
     if (index < [values count]) return [values objectAtIndex:index];
     NSNumber *key = [identifiers objectForKey:normalize(name)];
     return key ? L7([key unsignedIntValue]) : name;
@@ -113,10 +113,8 @@ void TranslateMenu(NSMenu *menu) {
     }
 }
 
-@implementation FileController (Languages)
-- (void)chooseLanguage:(id)sender {
-    NSAutoreleasePool *pool = [[NSAutoreleasePool alloc] init];
-    NSPopUpButton *languages = [[[NSPopUpButton alloc] initWithFrame:NSMakeRect(0,0,368,28) pullsDown:NO] autorelease];
+void PopulateLanguages(NSPopUpButton *languages) {
+    [languages removeAllItems];
     [languages addItemWithTitle:L7(2200)];
     NSString *stored = [[NSUserDefaults standardUserDefaults] stringForKey:@"SevenLanguage"];
     NSArray *catalogFiles = [[NSFileManager defaultManager] contentsOfDirectoryAtPath:directory() error:NULL];
@@ -129,19 +127,30 @@ void TranslateMenu(NSMenu *menu) {
             if ([file isEqual:stored]) [languages selectItem:[languages lastItem]];
         }
     }
+}
+
+void ApplyLanguage(NSPopUpButton *languages) {
+    [[NSUserDefaults standardUserDefaults] setObject:[[languages selectedItem] representedObject] ?: @"" forKey:@"SevenLanguage"];
+    LoadLanguage();
+    TranslateMenu([NSApp mainMenu]);
+    for (NSWindow *window in [NSApp windows]) {
+        FileController *controller = (FileController *)[window windowController];
+        if ([controller isKindOfClass:[FileController class]]) [controller localize];
+    }
+}
+
+@implementation FileController (Languages)
+- (void)chooseLanguage:(id)sender {
+    NSAutoreleasePool *pool = [[NSAutoreleasePool alloc] init];
+    NSPopUpButton *languages = [[[NSPopUpButton alloc] initWithFrame:NSMakeRect(0,0,368,28) pullsDown:NO] autorelease];
+    PopulateLanguages(languages);
     NSAlert *alert = [[[NSAlert alloc] init] autorelease];
     [alert setMessageText:L7(2101)];
     [alert setAccessoryView:languages];
     [alert addButtonWithTitle:L7(401)];
     [alert addButtonWithTitle:L7(402)];
     if ([alert runModal] == NSAlertFirstButtonReturn) {
-        [[NSUserDefaults standardUserDefaults] setObject:[[languages selectedItem] representedObject] ?: @"" forKey:@"SevenLanguage"];
-        LoadLanguage();
-        TranslateMenu([NSApp mainMenu]);
-        for (NSWindow *window in [NSApp windows]) {
-            FileController *controller = (FileController *)[window windowController];
-            if ([controller isKindOfClass:[FileController class]]) [controller localize];
-        }
+        ApplyLanguage(languages);
     }
     [pool drain];
 }

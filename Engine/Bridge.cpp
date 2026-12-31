@@ -2,6 +2,8 @@
 #include "Progress.h"
 #include "../../../Common/Lang.h"
 #include <pthread.h>
+#include <wchar.h>
+#include "../../UI/Console/PercentPrinter.h"
 static pthread_mutex_t gate = PTHREAD_MUTEX_INITIALIZER;
 static pthread_cond_t resumed = PTHREAD_COND_INITIALIZER;
 static bool paused;
@@ -13,11 +15,15 @@ void WaitIfPaused() {
     pthread_mutex_unlock(&gate);
 }
 
-void ReportProgress(uint64_t completed, uint64_t total, uint64_t files) {
+void ReportProgress(uint64_t completed, uint64_t total, uint64_t files, const wchar_t *name) {
     pthread_mutex_lock(&gate);
     current.completed = completed;
     current.total = total;
     current.files = files;
+    if (name && *name) {
+        wcsncpy(current.name,name,511);
+        current.name[511] = 0;
+    }
     pthread_mutex_unlock(&gate);
 }
 
@@ -56,3 +62,18 @@ void SevenZipCancel(void) {
     __atomic_store_n(&NConsoleClose::g_BreakCounter, 1u, __ATOMIC_RELAXED);
     SevenZipPause(0);
 }
+
+// Reset while ArchiveJob still owns its lock, before exposing the next active job.
+extern "C" __attribute__((visibility("default")))
+void SevenZipPrepare(void) {
+    __atomic_store_n(&NConsoleClose::g_BreakCounter,0u,__ATOMIC_RELAXED);
+    pthread_mutex_lock(&gate);
+    current = SevenZipProgress();
+    pthread_mutex_unlock(&gate);
+}
+
+// The common update/extract callbacks populate this state even without log streams.
+CPercentPrinter::~CPercentPrinter() {}
+void CPercentPrinterState::ClearCurState() { *this = CPercentPrinterState(); }
+void CPercentPrinter::ClosePrint(bool) {}
+void CPercentPrinter::Print() { ReportProgress(Completed,Total,Files,FileName); }

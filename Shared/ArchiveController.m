@@ -1,4 +1,5 @@
 #import "SevenZip.h"
+#include <wchar.h>
 #import "../Engine/Progress.h"
 
 @implementation OptionMenu
@@ -15,6 +16,24 @@
     [log setAutoresizingMask:NSViewWidthSizable];
     [[log textContainer] setWidthTracksTextView:YES];
     [self setDocumentView:log];
+}
+@end
+
+// Draw the measured fraction directly, including fast jobs that finish before
+// the native indeterminate indicator has completed its first animation.
+@interface MeasuredProgress : NSView
+@property double fraction;
+@end
+@implementation MeasuredProgress
+- (void)drawRect:(NSRect)dirty {
+    NSRect track = NSInsetRect(self.bounds,0,4);
+    NSBezierPath *shape = [NSBezierPath bezierPathWithRoundedRect:track xRadius:4 yRadius:4];
+    [[NSColor separatorColor] setFill];
+    [shape fill];
+    [shape addClip];
+    track.size.width *= _fraction;
+    [[NSColor controlAccentColor] setFill];
+    NSRectFill(track);
 }
 @end
 
@@ -99,8 +118,25 @@ static NSString *bytes(uint64_t n) {
     double elapsed = (paused ? pausedAt : [NSProcessInfo processInfo].systemUptime) - started;
     double speed = elapsed > 0 ? p.completed / elapsed : 0;
     BOOL known = p.total && p.total != UINT64_MAX && p.total >= p.completed;
-    [meter setIndeterminate:!known];
-    if (known) [meter setDoubleValue:100.0*p.completed/p.total];
+    if (p.name[0]) {
+        NSString *name = [[[NSString alloc] initWithBytes:p.name length:wcslen(p.name)*sizeof(wchar_t)
+            encoding:NSUTF32LittleEndianStringEncoding] autorelease];
+        if (name.length) [jobPath setStringValue:name];
+    }
+    [meter setHidden:known];
+    [measured setHidden:!known];
+    if (known && meter.indeterminate) {
+        [meter stopAnimation:self];
+        [meter setIndeterminate:NO];
+    } else if (!known && !meter.indeterminate && job) {
+        [meter setIndeterminate:YES];
+        [meter startAnimation:self];
+    }
+    if (known) {
+        measured.fraction = (double)p.completed/p.total;
+        [measured setNeedsDisplay:YES];
+        [meter setDoubleValue:100*measured.fraction];
+    }
     [value0 setStringValue:duration(elapsed)];
     [value1 setStringValue:known && speed > 0 ? duration((p.total-p.completed)/speed) : @"—"];
     [value2 setStringValue:@(p.files).stringValue];
@@ -569,6 +605,11 @@ static NSInteger chunkSize(NSInteger bytes) {
     [stopJob setKeyEquivalent:@"\033"];
     paused = NO;
     started = [NSProcessInfo processInfo].systemUptime;
+    measured = [[[MeasuredProgress alloc] initWithFrame:meter.frame] autorelease];
+    [measured setHidden:YES];
+    [progressView addSubview:measured];
+    [meter setMinValue:0];
+    [meter setMaxValue:100];
     [meter setIndeterminate:YES];
     [meter startAnimation:self];
     timer = [NSTimer scheduledTimerWithTimeInterval:0.15 target:self selector:@selector(tick:) userInfo:nil repeats:YES];
@@ -680,14 +721,19 @@ static NSInteger chunkSize(NSInteger bytes) {
     [self displayStats:completed.stats];
     [meter setIndeterminate:NO];
     if (success) {
-        [meter setDoubleValue:100];
+        [meter setDoubleValue:meter.maxValue];
+        [meter setHidden:YES];
+        measured.fraction = 1;
+        [measured setHidden:NO];
+        [measured setNeedsDisplay:YES];
+        [jobPath setToolTip:jobPath.stringValue];
         [value1 setStringValue:@"00:00:00"];
     }
     [pauseJob setHidden:YES];
     [stopJob setTitle:L7(408)];
     [stopJob setKeyEquivalent:@"\r"];
-    [jobTitle setStringValue:success ? L7(3001) : text];
-    [self message:jobTitle.stringValue];
+    [jobTitle setStringValue:success ? [NSString stringWithFormat:@"100%%   %@",L7(3001)] : text];
+    [self message:success ? L7(3001) : text];
     if (temporaryPath) {
         if (success) {
             NSWindow *parent = self.window.sheetParent;
@@ -713,7 +759,9 @@ static NSInteger chunkSize(NSInteger bytes) {
     } else if (success && completed.items.count) {
         NSMutableArray *lines = [NSMutableArray array];
         for (NSArray *pair in completed.items) [lines addObject:[pair componentsJoinedByString:@"    "]];
+        for (NSView *view in progressView.subviews) [view setHidden:view != jobTitle && view != stopJob];
         [self.window setContentSize:NSMakeSize(660,400)];
+        [jobTitle setFrame:NSMakeRect(18,358,624,24)];
         [[output retain] autorelease];
         [output removeFromSuperviewWithoutNeedingDisplay];
         [output setFrame:NSMakeRect(16,54,628,293)];

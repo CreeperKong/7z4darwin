@@ -79,7 +79,7 @@ static void resultValue(void *context, const char *label, const wchar_t *value) 
             BOOL run;
             @synchronized(self) {
                 run = active = !stopped;
-                if (run) SevenZipPause(suspended);
+                if (run) { SevenZipPrepare(); SevenZipPause(suspended); }
             }
             _result = run ? SevenZipPerform(&r,_items,item,resultValue) : SZStopped;
             @synchronized(self) {
