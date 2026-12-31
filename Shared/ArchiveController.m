@@ -45,6 +45,8 @@
     [activeFormat release];
     [formatSettings release];
     [configuration release];
+    [_openType release];
+    [_memberType release];
     [temporaryPath release];
     [job release];
     [super dealloc];
@@ -140,9 +142,16 @@ static NSString *bytes(uint64_t n) {
     [value0 setStringValue:duration(elapsed)];
     [value1 setStringValue:known && speed > 0 ? duration((p.total-p.completed)/speed) : @"—"];
     [value2 setStringValue:@(p.files).stringValue];
-    [value3 setStringValue:known ? bytes(p.total) : @"—"];
     [value4 setStringValue:[bytes((uint64_t)speed) stringByAppendingString:@"/s"]];
     [value5 setStringValue:bytes(p.completed)];
+    inputSize.stringValue = p.hasInput ? bytes(p.inputSize) : @"—";
+    outputSize.stringValue = p.hasOutput ? bytes(p.outputSize) : @"—";
+    inputSize.toolTip = p.hasInput ? @(p.inputSize).stringValue : nil;
+    outputSize.toolTip = p.hasOutput ? @(p.outputSize).stringValue : nil;
+    uint64_t packed = unpacking ? p.inputSize : p.outputSize;
+    uint64_t unpacked = unpacking ? p.outputSize : p.inputSize;
+    ratio.stringValue = p.hasInput && p.hasOutput && unpacked ?
+        [NSString localizedStringWithFormat:@"%.1f%%",100.0 * packed / unpacked] : @"—";
 }
 - (void)tick:(NSTimer *)sender {
     if ([job isActive]) [self displayStats:SevenZipStatus()];
@@ -553,6 +562,7 @@ static NSInteger chunkSize(NSInteger bytes) {
 - (void)openMember:(NSString *)member archive:(NSString *)path directory:(NSString *)dir parent:(NSWindow *)parent {
     temporaryPath = [[dir stringByAppendingPathComponent:member.lastPathComponent] copy];
     ArchiveJob *request = [ArchiveJob operation:SZExtract archive:path paths:@[member]];
+    request.format = self.openType;
     request.flat = YES;
     request.overwrite = 1;
     request.destination = dir;
@@ -596,10 +606,11 @@ static NSInteger chunkSize(NSInteger bytes) {
     [jobTitle setFont:[NSFont boldSystemFontOfSize:14]];
     [jobTitle setStringValue:mode ? L7([mode isEqual:@"a"] ? 3301 : [mode isEqual:@"t"] ? 3302 : 3300) : window.title];
     [jobPath setStringValue:temporaryPath.lastPathComponent ?: request.archive ?: request.paths.firstObject ?: @""];
-    NSArray *labels = @[label0,label1,label2,label3,label4,label5];
-    NSArray *titles = @[L7(3900),L7(3901),L7(1032),L7(3902),L7(3903),L7(3904)];
+    unpacking = request.operation == SZExtract || request.operation == SZTest;
+    NSArray *labels = @[label0,label1,label2,label4,label5,inputSizeLabel,outputSizeLabel,ratioLabel];
+    NSArray *titles = @[L7(3900),L7(3901),L7(1032),L7(3903),L7(3904),T7(@"Input size:"),T7(@"Output size:"),L7(3905)];
     for (NSUInteger i=0;i<labels.count;i++) [labels[i] setStringValue:titles[i]];
-    for (NSTextField *v in @[value0,value1,value2,value3,value4,value5]) [v setAlignment:NSTextAlignmentRight];
+    for (NSTextField *v in @[value0,value1,value2,value4,value5,inputSize,outputSize,ratio]) [v setAlignment:NSTextAlignmentRight];
     [pauseJob setTitle:L7(446)];
     [stopJob setTitle:L7(402)];
     [stopJob setKeyEquivalent:@"\033"];
@@ -629,6 +640,7 @@ static NSInteger chunkSize(NSInteger bytes) {
     }
     ArchiveJob *request = [ArchiveJob operation:[mode isEqual:@"t"] ? SZTest : SZExtract archive:first paths:members];
     request.password = password.stringValue;
+    request.format = self.openType;
     if ([mode isEqual:@"a"]) {
         NSString *type = [format titleOfSelectedItem];
         BOOL seven = [type isEqual:@"7z"], zip = [type isEqual:@"zip"];
@@ -738,7 +750,10 @@ static NSInteger chunkSize(NSInteger bytes) {
         if (success) {
             NSWindow *parent = self.window.sheetParent;
             [parent endSheet:self.window];
-            [(FileController *)parent.windowController openTemporaryURL:[NSURL fileURLWithPath:temporaryPath]];
+            FileController *manager = (FileController *)parent.windowController;
+            NSURL *url = [NSURL fileURLWithPath:temporaryPath];
+            if (self.memberType) [manager openTemporaryURL:url type:self.memberType];
+            else [manager openTemporaryURL:url];
             return;
         }
         [[NSFileManager defaultManager] removeItemAtPath:temporaryPath.stringByDeletingLastPathComponent error:NULL];

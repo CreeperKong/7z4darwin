@@ -167,7 +167,10 @@ static HRESULT perform(const SZRequest &r, Results &out, SZRow row, bool &passwo
             options,cb,cb,cb,NULL,error,stats);
         if (!error.IsEmpty()) out.emit(out.context,"Error",error);
         if (cb->NumCantOpenArcs || cb->NumArcsWithError || cb->NumFileErrors || cb->NumOpenArcErrors) hr = E_FAIL;
-        if (hr == S_OK) ReportProgress(stats.UnpackSize,stats.UnpackSize,stats.NumFiles);
+        if (hr == S_OK) {
+            ReportProgress(stats.UnpackSize,stats.UnpackSize,stats.NumFiles);
+            ReportSizes(stats.PackSize,stats.UnpackSize);
+        }
         return hr;
     }
     if (!r.count) return E_INVALIDARG;

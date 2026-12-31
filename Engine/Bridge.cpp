@@ -15,6 +15,13 @@ void WaitIfPaused() {
     pthread_mutex_unlock(&gate);
 }
 
+void ReportSizes(uint64_t input, uint64_t output) {
+    pthread_mutex_lock(&gate);
+    if (input != UINT64_MAX) { current.inputSize = input; current.hasInput = 1; }
+    if (output != UINT64_MAX) { current.outputSize = output; current.hasOutput = 1; }
+    pthread_mutex_unlock(&gate);
+}
+
 void ReportProgress(uint64_t completed, uint64_t total, uint64_t files, const wchar_t *name) {
     pthread_mutex_lock(&gate);
     current.completed = completed;

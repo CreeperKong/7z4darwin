@@ -13,86 +13,110 @@
                 <outlet property="label0" destination="label0" id="out-label0"/>
                 <outlet property="label1" destination="label1" id="out-label1"/>
                 <outlet property="label2" destination="label2" id="out-label2"/>
-                <outlet property="label3" destination="label3" id="out-label3"/>
                 <outlet property="label4" destination="label4" id="out-label4"/>
                 <outlet property="label5" destination="label5" id="out-label5"/>
                 <outlet property="value0" destination="value0" id="out-value0"/>
                 <outlet property="value1" destination="value1" id="out-value1"/>
                 <outlet property="value2" destination="value2" id="out-value2"/>
-                <outlet property="value3" destination="value3" id="out-value3"/>
                 <outlet property="value4" destination="value4" id="out-value4"/>
                 <outlet property="value5" destination="value5" id="out-value5"/>
+                <outlet property="inputSizeLabel" destination="inputSizeLabel" id="out-inputSizeLabel"/>
+                <outlet property="inputSize" destination="inputSize" id="out-inputSize"/>
+                <outlet property="outputSizeLabel" destination="outputSizeLabel" id="out-outputSizeLabel"/>
+                <outlet property="outputSize" destination="outputSize" id="out-outputSize"/>
+                <outlet property="ratioLabel" destination="ratioLabel" id="out-ratioLabel"/>
+                <outlet property="ratio" destination="ratio" id="out-ratio"/>
             </connections>
         </customObject>
         <customObject id="-1" userLabel="First Responder" customClass="FirstResponder"/>
         <customObject id="-3" userLabel="Application" customClass="NSObject"/>
         <customView id="content">
-            <rect key="frame" x="0" y="0" width="568" height="264"/>
+            <rect key="frame" x="0" y="0" width="568" height="290"/>
             <subviews>
                 <textField id="jobTitle" >
-                    <rect key="frame" x="18" y="226" width="532" height="24"/>
+                    <rect key="frame" x="18" y="252" width="532" height="24"/>
                     <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES"/>
                     <textFieldCell key="cell" title="" lineBreakMode="truncatingMiddle" id="cell-jobTitle"><font key="font" metaFont="system"/><color key="textColor" name="labelColor" catalog="System" colorSpace="catalog"/></textFieldCell>
                 </textField>
                 <textField id="label0" >
-                    <rect key="frame" x="18" y="190" width="144" height="24"/>
+                    <rect key="frame" x="18" y="216" width="144" height="24"/>
                     <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES"/>
                     <textFieldCell key="cell" title="Elapsed time" lineBreakMode="truncatingMiddle" id="cell-label0"><font key="font" metaFont="system"/><color key="textColor" name="labelColor" catalog="System" colorSpace="catalog"/></textFieldCell>
                 </textField>
                 <textField id="value0" >
-                    <rect key="frame" x="162" y="190" width="114" height="24"/>
+                    <rect key="frame" x="162" y="216" width="114" height="24"/>
                     <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES"/>
                     <textFieldCell key="cell" title="—" lineBreakMode="truncatingMiddle" id="cell-value0"><font key="font" metaFont="system"/><color key="textColor" name="labelColor" catalog="System" colorSpace="catalog"/></textFieldCell>
                 </textField>
                 <textField id="label1" >
-                    <rect key="frame" x="18" y="164" width="144" height="24"/>
+                    <rect key="frame" x="18" y="190" width="144" height="24"/>
                     <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES"/>
                     <textFieldCell key="cell" title="Remaining time" lineBreakMode="truncatingMiddle" id="cell-label1"><font key="font" metaFont="system"/><color key="textColor" name="labelColor" catalog="System" colorSpace="catalog"/></textFieldCell>
                 </textField>
                 <textField id="value1" >
-                    <rect key="frame" x="162" y="164" width="114" height="24"/>
+                    <rect key="frame" x="162" y="190" width="114" height="24"/>
                     <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES"/>
                     <textFieldCell key="cell" title="—" lineBreakMode="truncatingMiddle" id="cell-value1"><font key="font" metaFont="system"/><color key="textColor" name="labelColor" catalog="System" colorSpace="catalog"/></textFieldCell>
                 </textField>
                 <textField id="label2" >
-                    <rect key="frame" x="18" y="138" width="144" height="24"/>
+                    <rect key="frame" x="18" y="164" width="144" height="24"/>
                     <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES"/>
                     <textFieldCell key="cell" title="Files" lineBreakMode="truncatingMiddle" id="cell-label2"><font key="font" metaFont="system"/><color key="textColor" name="labelColor" catalog="System" colorSpace="catalog"/></textFieldCell>
                 </textField>
                 <textField id="value2" >
-                    <rect key="frame" x="162" y="138" width="114" height="24"/>
+                    <rect key="frame" x="162" y="164" width="114" height="24"/>
                     <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES"/>
                     <textFieldCell key="cell" title="—" lineBreakMode="truncatingMiddle" id="cell-value2"><font key="font" metaFont="system"/><color key="textColor" name="labelColor" catalog="System" colorSpace="catalog"/></textFieldCell>
                 </textField>
-                <textField id="label3" >
-                    <rect key="frame" x="292" y="190" width="144" height="24"/>
-                    <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES"/>
-                    <textFieldCell key="cell" title="Total size" lineBreakMode="truncatingMiddle" id="cell-label3"><font key="font" metaFont="system"/><color key="textColor" name="labelColor" catalog="System" colorSpace="catalog"/></textFieldCell>
-                </textField>
-                <textField id="value3" >
-                    <rect key="frame" x="436" y="190" width="114" height="24"/>
-                    <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES"/>
-                    <textFieldCell key="cell" title="—" lineBreakMode="truncatingMiddle" id="cell-value3"><font key="font" metaFont="system"/><color key="textColor" name="labelColor" catalog="System" colorSpace="catalog"/></textFieldCell>
-                </textField>
                 <textField id="label4" >
-                    <rect key="frame" x="292" y="164" width="144" height="24"/>
+                    <rect key="frame" x="18" y="138" width="144" height="24"/>
                     <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES"/>
                     <textFieldCell key="cell" title="Speed" lineBreakMode="truncatingMiddle" id="cell-label4"><font key="font" metaFont="system"/><color key="textColor" name="labelColor" catalog="System" colorSpace="catalog"/></textFieldCell>
                 </textField>
                 <textField id="value4" >
-                    <rect key="frame" x="436" y="164" width="114" height="24"/>
+                    <rect key="frame" x="162" y="138" width="114" height="24"/>
                     <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES"/>
                     <textFieldCell key="cell" title="—" lineBreakMode="truncatingMiddle" id="cell-value4"><font key="font" metaFont="system"/><color key="textColor" name="labelColor" catalog="System" colorSpace="catalog"/></textFieldCell>
                 </textField>
                 <textField id="label5" >
-                    <rect key="frame" x="292" y="138" width="144" height="24"/>
+                    <rect key="frame" x="292" y="164" width="144" height="24"/>
                     <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES"/>
                     <textFieldCell key="cell" title="Processed" lineBreakMode="truncatingMiddle" id="cell-label5"><font key="font" metaFont="system"/><color key="textColor" name="labelColor" catalog="System" colorSpace="catalog"/></textFieldCell>
                 </textField>
                 <textField id="value5" >
-                    <rect key="frame" x="436" y="138" width="114" height="24"/>
+                    <rect key="frame" x="436" y="164" width="114" height="24"/>
                     <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES"/>
                     <textFieldCell key="cell" title="—" lineBreakMode="truncatingMiddle" id="cell-value5"><font key="font" metaFont="system"/><color key="textColor" name="labelColor" catalog="System" colorSpace="catalog"/></textFieldCell>
+                </textField>
+                <textField id="inputSizeLabel" >
+                    <rect key="frame" x="292" y="216" width="144" height="24"/>
+                    <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES"/>
+                    <textFieldCell key="cell" title="Input size" lineBreakMode="truncatingMiddle" id="cell-inputSizeLabel"><font key="font" metaFont="system"/><color key="textColor" name="labelColor" catalog="System" colorSpace="catalog"/></textFieldCell>
+                </textField>
+                <textField id="inputSize" >
+                    <rect key="frame" x="436" y="216" width="114" height="24"/>
+                    <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES"/>
+                    <textFieldCell key="cell" title="—" lineBreakMode="truncatingMiddle" id="cell-inputSize"><font key="font" metaFont="system"/><color key="textColor" name="labelColor" catalog="System" colorSpace="catalog"/></textFieldCell>
+                </textField>
+                <textField id="outputSizeLabel" >
+                    <rect key="frame" x="292" y="190" width="144" height="24"/>
+                    <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES"/>
+                    <textFieldCell key="cell" title="Output size" lineBreakMode="truncatingMiddle" id="cell-outputSizeLabel"><font key="font" metaFont="system"/><color key="textColor" name="labelColor" catalog="System" colorSpace="catalog"/></textFieldCell>
+                </textField>
+                <textField id="outputSize" >
+                    <rect key="frame" x="436" y="190" width="114" height="24"/>
+                    <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES"/>
+                    <textFieldCell key="cell" title="—" lineBreakMode="truncatingMiddle" id="cell-outputSize"><font key="font" metaFont="system"/><color key="textColor" name="labelColor" catalog="System" colorSpace="catalog"/></textFieldCell>
+                </textField>
+                <textField id="ratioLabel" >
+                    <rect key="frame" x="292" y="138" width="144" height="24"/>
+                    <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES"/>
+                    <textFieldCell key="cell" title="Compression ratio" lineBreakMode="truncatingMiddle" id="cell-ratioLabel"><font key="font" metaFont="system"/><color key="textColor" name="labelColor" catalog="System" colorSpace="catalog"/></textFieldCell>
+                </textField>
+                <textField id="ratio" >
+                    <rect key="frame" x="436" y="138" width="114" height="24"/>
+                    <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES"/>
+                    <textFieldCell key="cell" title="—" lineBreakMode="truncatingMiddle" id="cell-ratio"><font key="font" metaFont="system"/><color key="textColor" name="labelColor" catalog="System" colorSpace="catalog"/></textFieldCell>
                 </textField>
                 <progressIndicator id="meter" maxValue="100" style="bar">
                     <rect key="frame" x="20" y="114" width="528" height="18"/>

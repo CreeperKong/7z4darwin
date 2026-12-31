@@ -142,6 +142,20 @@ static NSArray *filePaths(NSPasteboard *board) {
     return manager;
 }
 - (void)receivePaths:(NSArray *)paths action:(NSString *)action {
+    NSString *type = nil;
+    if ([action isEqual:@"advanced"]) {
+        NSAlert *chooser = [[[NSAlert alloc] init] autorelease];
+        chooser.messageText = T7(@"Open archive");
+        chooser.informativeText = @"Choose an archive type or parser mode.";
+        NSPopUpButton *popup = [[[NSPopUpButton alloc] initWithFrame:NSMakeRect(0,0,280,28) pullsDown:NO] autorelease];
+        [popup addItemsWithTitles:[FileController openTypes]];
+        chooser.accessoryView = popup;
+        [chooser addButtonWithTitle:L7(401)];
+        [chooser addButtonWithTitle:L7(402)];
+        if ([chooser runModal] != NSAlertFirstButtonReturn) return;
+        type = popup.titleOfSelectedItem;
+        action = @"open";
+    }
     BOOL add = [action isEqual:@"a"];
     BOOL separate = listing || self.window.attachedSheet ||
         (self.window.visible && [[NSUserDefaults standardUserDefaults] boolForKey:@"IncomingWindow"]);
@@ -149,7 +163,7 @@ static NSArray *filePaths(NSPasteboard *board) {
         FileController *target = separate ? [self secondary] : self;
         separate = YES;
         [target showWindow:nil];
-        if ([action isEqual:@"open"]) [target openPath:path];
+        if ([action isEqual:@"open"]) [target openPath:path type:type];
         else {
             [target->dialog release];
             target->dialog = [[ArchiveController alloc] initWithWindowNibName:@"7zG"];
@@ -160,12 +174,12 @@ static NSArray *filePaths(NSPasteboard *board) {
 }
 - (void)finderAction:(NSPasteboard *)board userData:(NSString *)action error:(NSString **)error {
     NSArray *paths = filePaths(board);
-    if (![paths count] || ![@[@"open",@"a",@"x",@"t"] containsObject:action]) {
+    if (![paths count] || ![@[@"open",@"advanced",@"a",@"x",@"t"] containsObject:action]) {
         if (error) *error = @"Select files in Finder.";
         return;
     }
-    [self receivePaths:paths action:action];
     [NSApp activateIgnoringOtherApps:YES];
+    [self receivePaths:paths action:action];
 }
 - (NSDragOperation)tableView:(NSTableView *)view validateDrop:(id<NSDraggingInfo>)info
                  proposedRow:(NSInteger)row proposedDropOperation:(NSTableViewDropOperation)operation {
@@ -178,7 +192,8 @@ static NSArray *filePaths(NSPasteboard *board) {
     [self receivePaths:paths action:@"open"];
     return [paths count] != 0;
 }
-- (void)openMember:(NSString *)member {
+- (void)openMember:(NSString *)member { [self openMember:member type:nil]; }
+- (void)openMember:(NSString *)member type:(NSString *)type {
     if (!member || listing || self.window.attachedSheet) return;
     if ([member isAbsolutePath] || [[member pathComponents] containsObject:@".."] ||
         [[member lastPathComponent] isEqual:@"."] || [member containsString:@"\\"]) {
@@ -202,10 +217,13 @@ static NSArray *filePaths(NSPasteboard *board) {
         attributes:@{NSFilePosixPermissions:@0700} error:&error]) { [self presentError:error]; return; }
     [dialog release];
     dialog = [[ArchiveController alloc] initWithWindowNibName:@"7zG"];
+    dialog.openType = openType;
+    dialog.memberType = type;
     if (key.length) [dialog setArchivePassword:key];
     [dialog openMember:member archive:archive directory:dir parent:self.window];
 }
-- (void)openTemporaryURL:(NSURL *)url {
+- (void)openTemporaryURL:(NSURL *)url { [self openTemporaryURL:url type:nil]; }
+- (void)openTemporaryURL:(NSURL *)url type:(NSString *)type {
     struct stat st;
     if (lstat(url.fileSystemRepresentation,&st) || !S_ISREG(st.st_mode) || st.st_nlink != 1) {
         [status setStringValue:@"Cannot open a link or special file."];
@@ -213,10 +231,10 @@ static NSArray *filePaths(NSPasteboard *board) {
     }
     NSString *ext = url.pathExtension.lowercaseString;
     NSArray *types = [[NSBundle mainBundle] objectForInfoDictionaryKey:@"CFBundleDocumentTypes"];
-    if ([[types firstObject][@"CFBundleTypeExtensions"] containsObject:ext]) {
+    if (type || [[types firstObject][@"CFBundleTypeExtensions"] containsObject:ext]) {
         FileController *target = [self secondary];
         [target showWindow:nil];
-        [target openPath:url.path];
+        [target openPath:url.path type:type];
         return;
     }
     // Reveal unknown file types instead of handing scripts or apps to Launch Services.

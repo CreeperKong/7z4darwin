@@ -131,6 +131,7 @@ static NSImage *toolbarImage(NSString *name, BOOL small) {
         NSMenuItem *item = [menu addItemWithTitle:[option firstObject] action:NSSelectorFromString([option lastObject]) keyEquivalent:@""];
         [item setTarget:self];
     }
+    [menu insertItem:[FileController openTypesMenuForTarget:self] atIndex:1];
     TranslateMenu(menu);
     [table setMenu:menu];
 }
@@ -150,6 +151,7 @@ static NSImage *toolbarImage(NSString *name, BOOL small) {
 - (void)dealloc {
     [lastChange release];
     [sortKey release];
+    [openType release];
     [archivePassword release];
     [otherPanel release];
     [folder release];
@@ -307,6 +309,8 @@ static NSImage *toolbarImage(NSString *name, BOOL small) {
     [self remember:folder key:@"Folder History"];
     [archivePassword release];
     archivePassword = nil;
+    [openType release];
+    openType = nil;
     [archive release];
     archive = nil;
     [entries removeAllObjects];
@@ -372,7 +376,45 @@ static NSImage *toolbarImage(NSString *name, BOOL small) {
     [self showPrefix:prefix];
 }
 
-- (void)openPath:(NSString *)path {
+// Keep the order used by kOpenTypes in UI/Explorer/ContextMenu.cpp.
++ (NSArray *)openTypes {
+    return @[@"*", @"#", @"#:e", @"7z", @"zip", @"cab", @"rar"];
+}
+
++ (NSMenuItem *)openTypesMenuForTarget:(FileController *)target {
+    NSMenuItem *root = [[[NSMenuItem alloc] initWithTitle:@"Open archive" action:NULL keyEquivalent:@""] autorelease];
+    NSMenu *menu = [[[NSMenu alloc] initWithTitle:root.title] autorelease];
+    NSDictionary *tips = @{@"*":@"Open one archive layer", @"#":@"Find embedded archives",
+        @"#:e":@"Scan every position for embedded archives. This may take longer."};
+    for (NSString *type in [self openTypes]) {
+        NSMenuItem *item = [menu addItemWithTitle:type action:@selector(openWithType:) keyEquivalent:@""];
+        item.target = target;
+        item.representedObject = type;
+        item.toolTip = tips[type] ?: [NSString stringWithFormat:@"Open as %@",type];
+    }
+    root.submenu = menu;
+    return root;
+}
+
+- (void)openWithType:(NSMenuItem *)sender {
+    if (listing || self.window.attachedSheet) return;
+    NSString *type = sender.representedObject;
+    if (![[FileController openTypes] containsObject:type]) return;
+    NSInteger index = table.selectedRow;
+    if (table.numberOfSelectedRows > 1 || (index >= 0 && [rows[index][@"Directory"] boolValue])) {
+        [status setStringValue:@"Select one file to open."];
+        return;
+    }
+    if (index < 0) {
+        NSOpenPanel *panel = [NSOpenPanel openPanel];
+        if ([panel runModal] == NSModalResponseOK) [self openPath:panel.URL.path type:type];
+    } else if (archive) [self openMember:rows[index][@"Path"] type:type];
+    else [self openPath:rows[index][@"Path"] type:type];
+}
+
+- (void)openPath:(NSString *)path { [self openPath:path type:nil]; }
+
+- (void)openPath:(NSString *)path type:(NSString *)type {
     if (listing) return;
     BOOL dir = NO;
     if (![[NSFileManager defaultManager] fileExistsAtPath:path isDirectory:&dir]) {
@@ -389,12 +431,11 @@ static NSImage *toolbarImage(NSString *name, BOOL small) {
         return;
     }
     archive = selectedPath;
+    openType = [type copy];
     [prefix release];
     prefix = [@"" copy];
     [status setStringValue:@"Reading archive…"];
-    listing = [[ArchiveJob operation:SZList archive:archive paths:nil] retain];
-    listing.password = archivePassword;
-    [listing run:self];
+    [self refresh:self];
 }
 
 - (void)openRowAtIndex:(NSInteger)index {
@@ -436,6 +477,7 @@ static NSImage *toolbarImage(NSString *name, BOOL small) {
     if (!archive) [self showFolder:folder];
     else {
         listing = [[ArchiveJob operation:SZList archive:archive paths:nil] retain];
+        listing.format = openType;
         listing.password = archivePassword;
         [listing run:self];
     }
@@ -461,6 +503,7 @@ static NSImage *toolbarImage(NSString *name, BOOL small) {
     }
     [dialog release];
     dialog = [[ArchiveController alloc] initWithWindowNibName:@"7zG"];
+    dialog.openType = openType;
     if (archivePassword) [dialog setArchivePassword:archivePassword];
     [dialog present:mode paths:paths members:archive ? [self selected] : @[] parent:[self window]];
 }
@@ -536,6 +579,7 @@ static NSImage *toolbarImage(NSString *name, BOOL small) {
     if (listing || [[self window] attachedSheet]) return;
     [dialog release];
     dialog = [[ArchiveController alloc] initWithWindowNibName:@"7zG"];
+    if (request.operation == SZDelete || request.operation == SZRename) request.format = openType;
     request.password = archivePassword;
     [dialog runTool:title job:request parent:[self window]];
 }

@@ -4,7 +4,7 @@
 #ifdef __cplusplus
 extern "C" {
 #endif
-typedef struct { uint64_t completed, total, files; wchar_t name[512]; } SevenZipProgress;
+typedef struct { uint64_t completed, total, files, inputSize, outputSize; int hasInput, hasOutput; wchar_t name[512]; } SevenZipProgress;
 typedef enum { SZList, SZAdd, SZUpdate, SZFreshen, SZDelete, SZRename, SZExtract, SZTest, SZHash, SZFormats, SZBenchmark } SZOperation;
 typedef struct {
     SZOperation operation;
@@ -24,6 +24,7 @@ void SevenZipPause(int pause);
 SevenZipProgress SevenZipStatus(void);
 #ifdef __cplusplus
 }
-void ReportProgress(uint64_t completed, uint64_t total, uint64_t files, const wchar_t *name = nullptr);
+void ReportProgress(uint64_t completed, uint64_t total, uint64_t files, const wchar_t *name = NULL);
+void ReportSizes(uint64_t input, uint64_t output);
 void WaitIfPaused();
 #endif

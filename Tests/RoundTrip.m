@@ -121,10 +121,62 @@ int main() {
     waitFor(d,@"job");
     NSProgressIndicator *bar = [d valueForKey:@"meter"];
     CHECK(!bar.indeterminate && bar.doubleValue == 100 && bar.maxValue == 100);
+    NSString *archivePath = [base stringByAppendingPathComponent:@"example.7z"];
+    unsigned long long packedSize = [[[NSFileManager defaultManager] attributesOfItemAtPath:archivePath error:NULL] fileSize];
+    CHECK(packedSize > 0);
+    CHECK([[[d valueForKey:@"inputSize"] toolTip] longLongValue] == 6);
+    CHECK([[[d valueForKey:@"outputSize"] toolTip] longLongValue] == packedSize);
+    NSString *expectedRatio = [NSString localizedStringWithFormat:@"%.1f%%",100.0 * packedSize / 6];
+    CHECK([[[d valueForKey:@"ratio"] stringValue] isEqual:expectedRatio]);
+    NSString *originalSize = [[d valueForKey:@"inputSize"] stringValue];
+    NSString *compressedSize = [[d valueForKey:@"outputSize"] stringValue];
     render(d,@"progress.png");
     [d cancel:nil];
     [[NSRunLoop currentRunLoop] runUntilDate:[NSDate dateWithTimeIntervalSinceNow:0.5]];
     CHECK([table numberOfRows]==2);
+    NSMenu *types = [table.menu itemAtIndex:1].submenu;
+    CHECK([[types.itemArray valueForKey:@"title"] isEqual:[FileController openTypes]]);
+    for (NSString *type in @[@"*", @"7z"]) {
+        [table selectRowIndexes:[NSIndexSet indexSetWithIndex:0] byExtendingSelection:NO];
+        NSMenuItem *choice = [types itemWithTitle:type];
+        CHECK([NSApp sendAction:choice.action to:choice.target from:choice]);
+        waitFor(f,@"listing");
+        CHECK([[f valueForKey:@"openType"] isEqual:type] && table.numberOfRows == 1);
+        [f up:nil];
+        CHECK(![f valueForKey:@"openType"]);
+    }
+    NSString *embedded = [base stringByAppendingPathComponent:@"embedded.bin"];
+    NSMutableData *container = [NSMutableData dataWithLength:128];
+    NSData *original = [NSData dataWithContentsOfFile:archivePath];
+    [container appendData:original];
+    CHECK([container writeToFile:embedded atomically:YES]);
+    for (NSString *type in @[@"#", @"#:e"]) {
+        [f refresh:nil];
+        NSInteger index = [[[f valueForKey:@"rows"] valueForKey:@"Path"] indexOfObject:embedded];
+        CHECK(index != NSNotFound);
+        [table selectRowIndexes:[NSIndexSet indexSetWithIndex:index] byExtendingSelection:NO];
+        [f openWithType:[types itemWithTitle:type]];
+        waitFor(f,@"listing");
+        CHECK([f valueForKey:@"archive"] && table.numberOfRows == 2);
+        [f refresh:nil];
+        waitFor(f,@"listing");
+        CHECK([[f valueForKey:@"openType"] isEqual:type] && table.numberOfRows == 2);
+        if ([type isEqual:@"#:e"]) {
+            NSString *member = nil;
+            for (NSDictionary *entry in [f valueForKey:@"entries"])
+                if ([entry[@"Path"] hasSuffix:@".7z"]) member = entry[@"Path"];
+            CHECK(member);
+            [f openMember:member];
+            waitFor([f valueForKey:@"dialog"],@"job");
+            CHECK(opened && [[NSData dataWithContentsOfURL:opened] isEqual:original]);
+            [[NSFileManager defaultManager] removeItemAtURL:opened.URLByDeletingLastPathComponent error:NULL];
+            [opened release];
+            opened = nil;
+        }
+        [f up:nil];
+    }
+    CHECK([[NSFileManager defaultManager] removeItemAtPath:embedded error:NULL]);
+    NSLog(@"Advanced open, parser refresh and embedded extraction passed");
     // Populate and open in separate event pools, as a double-click or Return would.
     @autoreleasepool {
         [f refresh:nil];
@@ -151,6 +203,12 @@ int main() {
     render(d,@"extract.png");
     [d start:nil];
     waitFor(d,@"job");
+    CHECK([[[d valueForKey:@"inputSize"] stringValue] isEqual:compressedSize]);
+    CHECK([[[d valueForKey:@"outputSize"] stringValue] isEqual:originalSize]);
+    render(d,@"progress-extract.png");
+    CHECK([[[d valueForKey:@"outputSize"] toolTip] longLongValue] == 6);
+    CHECK([[[d valueForKey:@"inputSize"] toolTip] longLongValue] == packedSize);
+    CHECK([[[d valueForKey:@"ratio"] stringValue] isEqual:expectedRatio]);
     CHECK([[NSString stringWithContentsOfFile:[base stringByAppendingPathComponent:@"example/example.txt"] encoding:4 error:NULL] isEqual:@"sample"]);
     [d cancel:nil];
     waitFor(f,@"listing");

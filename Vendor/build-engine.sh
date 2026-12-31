@@ -35,6 +35,32 @@ if [ ! -e "$build/ready" ]; then
 void WaitIfPaused();\
 #endif
 ' "$ui/ConsoleClose.h"
+    # Forward codec counters while running. FinishArchive includes headers and volumes.
+    sed -i '' -e '1i\
+#include "../../Bundles/Alone2/Progress.h"
+' -e '/CUpdateCallbackConsole::SetNumItems(/{
+n
+a\
+  ReportSizes(stat.NewData.GetTotalBytes() + stat.OldData.GetTotalBytes(), UINT64_MAX);
+}' -e '/CUpdateCallbackConsole::FinishArchive(/{
+n
+a\
+  ReportSizes(UINT64_MAX, st.OutArcFileSize);
+}' -e '/CUpdateCallbackConsole::SetRatioInfo(/{
+s@/\* outSize \*/@outSize@
+n
+a\
+  if (outSize) ReportSizes(UINT64_MAX, *outSize);
+}' "$ui/UpdateCallbackConsole.cpp"
+    sed -i '' -e '1i\
+#include "../../Bundles/Alone2/Progress.h"
+' -e '/CArchiveExtractCallback::SetRatioInfo(/{
+n
+a\
+#ifdef Z7_APPKIT\
+  ReportSizes(inSize ? *inSize : UINT64_MAX, outSize ? *outSize : UINT64_MAX);\
+#endif
+}' "$ui/../Common/ArchiveExtractCallback.cpp"
     cp Engine/Progress.h Engine/Bridge.cpp Engine/Native.cpp "$build/Vendor/7zip/CPP/7zip/Bundles/Alone2/"
     touch "$build/ready"
 else

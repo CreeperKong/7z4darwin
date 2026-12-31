@@ -73,15 +73,15 @@ NSString *T7(NSString *name) {
     // Local additions without matching upstream resource IDs.
     static NSDictionary *extra;
     if (!extra) extra = [@{
-        @"zh-cn.txt":@[@"自动",@"无",@"新建压缩包",@"显示隐藏文件",@"命令",@"一般",@"外观",@"临时文件"],
-        @"zh-tw.txt":@[@"自動",@"無",@"新增壓縮檔",@"顯示隱藏檔案",@"命令",@"一般",@"外觀",@"暫存檔"],
-        @"ja.txt":@[@"自動",@"なし",@"新規作成",@"隠しファイルを表示",@"コマンド",@"一般",@"外観",@"一時ファイル"],
-        @"de.txt":@[@"Automatisch",@"Keine",@"Neues Archiv",@"Versteckte Dateien anzeigen",@"Befehle",@"Allgemein",@"Darstellung",@"Temporäre Dateien"],
-        @"es.txt":@[@"Automático",@"Ninguno",@"Nuevo archivo",@"Mostrar archivos ocultos",@"Comandos",@"General",@"Aspecto",@"Temporales"],
-        @"fr.txt":@[@"Automatique",@"Aucun",@"Nouvelle archive",@"Afficher les fichiers cachés",@"Commandes",@"Général",@"Apparence",@"Fichiers temporaires"]
+        @"zh-cn.txt":@[@"自动",@"无",@"新建压缩包",@"显示隐藏文件",@"命令",@"一般",@"外观",@"临时文件",@"输入大小：",@"输出大小："],
+        @"zh-tw.txt":@[@"自動",@"無",@"新增壓縮檔",@"顯示隱藏檔案",@"命令",@"一般",@"外觀",@"暫存檔",@"輸入大小：",@"輸出大小："],
+        @"ja.txt":@[@"自動",@"なし",@"新規作成",@"隠しファイルを表示",@"コマンド",@"一般",@"外観",@"一時ファイル",@"入力サイズ：",@"出力サイズ："],
+        @"de.txt":@[@"Automatisch",@"Keine",@"Neues Archiv",@"Versteckte Dateien anzeigen",@"Befehle",@"Allgemein",@"Darstellung",@"Temporäre Dateien",@"Eingabegröße:",@"Ausgabegröße:"],
+        @"es.txt":@[@"Automático",@"Ninguno",@"Nuevo archivo",@"Mostrar archivos ocultos",@"Comandos",@"General",@"Aspecto",@"Temporales",@"Tamaño de entrada:",@"Tamaño de salida:"],
+        @"fr.txt":@[@"Automatique",@"Aucun",@"Nouvelle archive",@"Afficher les fichiers cachés",@"Commandes",@"Général",@"Apparence",@"Fichiers temporaires",@"Taille en entrée :",@"Taille en sortie :"]
     } retain];
     NSArray *values = [extra objectForKey:activeFile ?: @""];
-    NSUInteger index = [@[@"Auto",@"None",@"New archive",@"Show Hidden Files",@"Commands",@"General",@"Appearance",@"Temporary Files"] indexOfObject:name];
+    NSUInteger index = [@[@"Auto",@"None",@"New archive",@"Show Hidden Files",@"Commands",@"General",@"Appearance",@"Temporary Files",@"Input size:",@"Output size:"] indexOfObject:name];
     if (index < [values count]) return [values objectAtIndex:index];
     NSNumber *key = [identifiers objectForKey:normalize(name)];
     return key ? L7([key unsignedIntValue]) : name;
@@ -99,7 +99,7 @@ void TranslateMenu(NSMenu *menu) {
         if (![item tag]) {
             NSNumber *key = [identifiers objectForKey:normalize([item title])];
             if ([item action] == @selector(sortBy:)) [item setRepresentedObject:[item title]];
-            if ([item action] == @selector(hashFiles:)) continue;
+            if ([item action] == @selector(hashFiles:) || [item action] == @selector(openWithType:)) continue;
             if (key) [item setTag:[key integerValue]+10000];
         }
         if ([item tag]>=10000 && [item tag]<20000) {

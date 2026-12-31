@@ -35,10 +35,6 @@ int main(int argc, const char **argv) {
     NSMenu *view = submenu(bar, @"View");
     [view addItemWithTitle:@"Up One Level" action:@selector(up:) keyEquivalent:@"\u2191"];
     [view addItemWithTitle:@"Refresh" action:@selector(refresh:) keyEquivalent:@"r"];
-    NSMenu *commands = submenu(bar, @"Commands");
-    [commands addItemWithTitle:@"Add to Archive…" action:@selector(addItem:) keyEquivalent:@"n"];
-    [commands addItemWithTitle:@"Extract…" action:@selector(extractItem:) keyEquivalent:@"e"];
-    [commands addItemWithTitle:@"Test Archive" action:@selector(testItem:) keyEquivalent:@"t"];
     [file insertItemWithTitle:@"Open Inside" action:@selector(openSelected:) keyEquivalent:@"\r" atIndex:1];
     [file insertItemWithTitle:@"Open Outside" action:@selector(openOutside:) keyEquivalent:@"O" atIndex:2];
     [file insertItemWithTitle:@"View" action:@selector(viewFile:) keyEquivalent:@"y" atIndex:3];
@@ -46,6 +42,12 @@ int main(int argc, const char **argv) {
     [file insertItemWithTitle:@"Rename…" action:@selector(renameItem:) keyEquivalent:@"R" atIndex:5];
     [file insertItemWithTitle:@"Split File…" action:@selector(splitFile:) keyEquivalent:@"" atIndex:9];
     [file insertItemWithTitle:@"Combine Files…" action:@selector(combineFiles:) keyEquivalent:@"" atIndex:10];
+    [file insertItem:[FileController openTypesMenuForTarget:nil] atIndex:2];
+    [file insertItem:[NSMenuItem separatorItem] atIndex:4];
+    [file insertItemWithTitle:@"Add to Archive…" action:@selector(addItem:) keyEquivalent:@"n" atIndex:5];
+    [file insertItemWithTitle:@"Extract…" action:@selector(extractItem:) keyEquivalent:@"e" atIndex:6];
+    [file insertItemWithTitle:@"Test Archive" action:@selector(testItem:) keyEquivalent:@"t" atIndex:7];
+    [file insertItem:[NSMenuItem separatorItem] atIndex:8];
     [file addItem:[NSMenuItem separatorItem]];
     [file addItemWithTitle:@"Create Folder…" action:@selector(newFolder:) keyEquivalent:@"N"];
     [file addItemWithTitle:@"Create File…" action:@selector(newFile:) keyEquivalent:@""];
@@ -90,9 +92,6 @@ int main(int argc, const char **argv) {
     NSMenu *tools = submenu(bar, @"Tools");
     [tools addItemWithTitle:@"Benchmark" action:@selector(benchmark:) keyEquivalent:@"B"];
     [tools addItemWithTitle:@"Supported Formats and Codecs" action:@selector(formats:) keyEquivalent:@""];
-    [tools addItemWithTitle:@"7-Zip Documentation" action:@selector(documentation:) keyEquivalent:@"?"];
-    [tools insertItemWithTitle:@"Options…" action:@selector(options:) keyEquivalent:@"" atIndex:0];
-    [tools insertItemWithTitle:@"Language" action:@selector(chooseLanguage:) keyEquivalent:@"" atIndex:0];
     [[NSUserDefaults standardUserDefaults] registerDefaults:@{@"RealIcons":@YES,@"DirectOpen":@YES}];
     LoadLanguage();
     TranslateMenu(bar);
